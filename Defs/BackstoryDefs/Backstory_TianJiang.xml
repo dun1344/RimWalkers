@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       天降之物 · 背景故事（BackstoryDef）
+       ============================================================
+       这里是"角色的人生履历"，游戏里点开小人会显示这两段。
+       每个角色有两个背景：童年（Childhood）+ 成年（Adulthood）。
+
+       ★★★ 你要改的地方就在这个文件里 ★★★
+       现在四段背景（男主童年/成年、女主童年/成年）都已经写好了。
+       想改文字直接改对应的 <title> / <description>；
+       想改技能等级改对应的 <skillGains>。
+       改完存盘 -> 重启一次游戏即可生效，**不用重新编译**。
+
+       ★ 改了 <skillGains> 之后，旧存档里已经生成的小人不会变 ——
+         技能等级是生成那一刻算好存进存档的死数字。
+         要看到新数值，请开新档（或者用开发者菜单手动调）。
+
+       注意：
+       1. 文字里不能用英文尖括号 < > ，要写"小于"就用中文全角＜
+       2. [PAWN_nameDef] 是个自动变量，会变成这个角色的名字。
+          想写"张三出生在……"就写 [PAWN_nameDef]出生在……
+       3. [PAWN_possessive] 会变成"他的/她的"，建议别用，
+          因为女主是女的、男主是男的，这个变量会跟着性别变。
+       4. 技能加成写在 <skillGains> 里，元素名 = 技能的 defName，
+          值是加的等级数，**可以是负数**（原版大量背景都在用负数）。
+       5. 技能的"兴趣"（单火/双火）**没有 XML 字段**，那是代码设的，
+          见 Source/Story/CharacterSpawner.cs 里的 SetFixedPassions。
+       ============================================================ -->
+
+  <!-- ===== 男主 · 童年 ===== -->
+  <BackstoryDef>
+    <defName>TianJiang_Hero_Childhood</defName>
+    <identifier>TianJiang_Hero_Childhood</identifier>
+    <slot>Childhood</slot>
+
+    <title>小镇镇民</title>
+    <titleFemale>小镇镇民</titleFemale>
+    <titleShort>镇民</titleShort>
+    <titleShortFemale>镇民</titleShortFemale>
+
+    <!-- 【为什么写 [PAWN_nameDef] 而不是写死名字】
+         这个变量会自动变成这个小人的真名。
+         好处：玩家在选人界面改了名字，这里也跟着变；
+         做新剧本换个主角也一个字都不用动。 -->
+    <description>[PAWN_nameDef]出生于地表一个偏远的小镇。当地处于天羽教会的实际控制区，但当地人更倾向于将“天空精灵”视为遥远的神话。[PAWN_nameDef]从小听着这些童话长大，对外界充满好奇。少年时的一次野外遇险中，差一点成为座狼的口粮，却被一位从天而降的紫发“天使”救下。那惊鸿一瞥彻底颠覆了认知，也成为了心中燃烧了近二十年的执念之火。</description>
+
+    <!-- 【技能加成】
+         元素名 = 技能的内部 defName（不能写中文）：
+           Social = 社交   Animals = 驯兽   Cooking = 烹饪
+           Intellectual = 智识
+         值可以是负数 —— 负 2 表示这段经历让他这方面更差。
+         加成的算法：童年 + 成年叠加，所以男主最终大约是
+           驯兽 2+5=7、烹饪 2+4=6、建造 4、种植 3、医疗 3、射击 2、社交 2、智识 -2 -->
+    <skillGains>
+      <Social>2</Social>
+      <Animals>2</Animals>
+      <Cooking>2</Cooking>
+      <Intellectual>-2</Intellectual>
+    </skillGains>
+
+    <!-- workDisables / requiredWorkTags 决定这个背景禁用/要求哪些工作类型。
+         None 表示什么都不限制（推荐保持 None，否则小人可能不能干活）。 -->
+    <workDisables>None</workDisables>
+    <requiredWorkTags>None</requiredWorkTags>
+    <!-- shuffleable=false 表示这背景不能被随机洗牌替换，必须固定。 -->
+    <!-- ★ 这两行是"背景固定"的关键，别删。
+         shuffleable=false 表示这背景不能被随机洗牌替换。
+         ★ 2026-11-01 修：spawnCategories 改成本 mod 专属的
+           TianJiang_Hero_Only，而不是官方的 Offworld。
+           原因：官方 Offworld 池子里有几百个背景，玩家在选人界面
+           按「随机」时如果 fixedChildBackstories 没吃住，就会从
+           整个 Offworld 池里重新抽 —— 换成一个完全不相干的背景，
+           小人连开局条件都对不上。
+           现在这个分类**全世界只有下面这两个 Def 属于它**，
+           就算随机也只会在这两个之间抽，等于变相固定。
+           （配套：PawnKind_TianJiang.xml 里的 backstoryCategories） -->
+    <shuffleable>false</shuffleable>
+    <!-- ★ 2026-11-01 四修（可能就是「随机改背景」的真凶）：
+         requiresSpawnCategory 决定「这个背景要不要被 BackstoryDatabase 收录」。
+         默认值是 true —— 意思是：只有当某个 FactionDef 的 backstoryCategories
+         里出现了它的 spawnCategories，这个背景才会被加载进全局背景库。
+         我们的分类 TianJiang_Hero_Only 是 mod 自己造的新名字，
+         **没有任何 FactionDef 引用它** → 背景被悄悄丢掉 →
+         fixedChildBackstories 引用不到 → 游戏回退到全局随机池 →
+         玩家在选人界面按「随机」就换成了完全不相干的官方背景。
+         所以必须显式写 false：不管有没有派系用，都给我加载。 -->
+    <requiresSpawnCategory>false</requiresSpawnCategory>
+    <spawnCategories>
+      <li>TianJiang_Hero_Only</li>
+    </spawnCategories>
+  </BackstoryDef>
+
+  <!-- ===== 男主 · 成年 ===== -->
+  <BackstoryDef>
+    <defName>TianJiang_Hero_Adulthood</defName>
+    <identifier>TianJiang_Hero_Adulthood</identifier>
+    <slot>Adulthood</slot>
+
+    <title>边缘世界的旅行者</title>
+    <titleFemale>边缘世界的旅行者</titleFemale>
+    <titleShort>寻天者</titleShort>
+    <titleShortFemale>寻天者</titleShortFemale>
+
+    <description>为了再次见到那位救命恩人，[PAWN_nameDef]没有像其他村民一样庸碌一生。在接下来的近10年里，苦练荒野生存技能，学会了打猎、驯马、建造庇护所与烹饪，并四处搜集关于卡利多的传闻。最终，骑上马匹，带着简单的行李与不被理解的梦想，正式踏上了寻找天空之城“卡利多”的漫长旅途。</description>
+
+    <!-- 【技能加成】会和童年那份叠加，所以最终大约是：
+           驯兽 2+5=7、烹饪 2+4=6、建造 4、种植 3、医疗 3、射击 2、社交 2、智识 -2
+         负数只会往下压，最低到 0 级为止。 -->
+    <skillGains>
+      <Animals>5</Animals>
+      <Cooking>4</Cooking>
+      <Construction>4</Construction>
+      <Plants>3</Plants>
+      <Medicine>3</Medicine>
+      <Shooting>2</Shooting>
+    </skillGains>
+
+    <workDisables>None</workDisables>
+    <requiredWorkTags>None</requiredWorkTags>
+    <shuffleable>false</shuffleable>
+    <!-- ★ 2026-11-01 四修（可能就是「随机改背景」的真凶）：
+         requiresSpawnCategory 决定「这个背景要不要被 BackstoryDatabase 收录」。
+         默认值是 true —— 意思是：只有当某个 FactionDef 的 backstoryCategories
+         里出现了它的 spawnCategories，这个背景才会被加载进全局背景库。
+         我们的分类 TianJiang_Hero_Only 是 mod 自己造的新名字，
+         **没有任何 FactionDef 引用它** → 背景被悄悄丢掉 →
+         fixedChildBackstories 引用不到 → 游戏回退到全局随机池 →
+         玩家在选人界面按「随机」就换成了完全不相干的官方背景。
+         所以必须显式写 false：不管有没有派系用，都给我加载。 -->
+    <requiresSpawnCategory>false</requiresSpawnCategory>
+    <spawnCategories>
+      <li>TianJiang_Hero_Only</li>
+    </spawnCategories>
+  </BackstoryDef>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       女主 · 童年
+       ══════════════════════════════════════════════════════════════
+       设定：米莉拉（天空精灵），出生于天空之城「卡利多」。
+       和同族不同，她从小就对被封锁的地表世界着迷。
+       ══════════════════════════════════════════════════════════════ -->
+  <BackstoryDef>
+    <defName>TianJiang_Heroine_Childhood</defName>
+    <identifier>TianJiang_Heroine_Childhood</identifier>
+    <slot>Childhood</slot>
+
+    <title>被地表吸引的米莉拉</title>
+    <titleFemale>被地表吸引的米莉拉</titleFemale>
+    <titleShort>仰望地表者</titleShort>
+    <titleShortFemale>仰望地表者</titleShortFemale>
+
+    <!-- 【description 里为什么写 [PAWN_nameDef] 而不是直接写"塞琳"】
+         这个变量会在游戏里自动替换成这个小人真正的名字。
+         好处是：以后要是改了名字（或者做新剧本换个女主），
+         这里一个字都不用动，也不怕写成"赛琳/塞琳"哪种写法不一致。 -->
+    <description>[PAWN_nameDef]出生于高居云端的天空之城「卡利多」。同龄的孩子都在沉迷米莉安的便捷或科技研究，而她却对「地表世界」产生了浓厚兴趣。她常常偷偷潜入档案馆，阅读那些有关地表的生命记录。</description>
+
+    <!-- 【技能加成怎么算】
+         这里写的是"童年背景给你的加成"，成年背景的加成会再叠上去。
+         元素名 = 技能的内部 defName，值是加多少级，可以是负数。
+         下列名字不能改成中文：
+           Intellectual = 智识   Shooting = 射击   Crafting = 手工
+           Cooking      = 烹饪   Social   = 社交   Plants   = 种植
+           Animals      = 驯兽   Medicine = 医疗   Construction = 建造
+           Mining       = 采矿   Artistic = 艺术   Melee    = 格斗 -->
+    <skillGains>
+      <Intellectual>5</Intellectual>
+      <Shooting>3</Shooting>
+      <Crafting>2</Crafting>
+      <Cooking>-3</Cooking>
+    </skillGains>
+
+    <workDisables>None</workDisables>
+    <requiredWorkTags>None</requiredWorkTags>
+    <shuffleable>false</shuffleable>
+    <!-- ★ 2026-11-01 四修（可能就是「随机改背景」的真凶）：
+         requiresSpawnCategory 决定「这个背景要不要被 BackstoryDatabase 收录」。
+         默认值是 true —— 意思是：只有当某个 FactionDef 的 backstoryCategories
+         里出现了它的 spawnCategories，这个背景才会被加载进全局背景库。
+         我们的分类 TianJiang_Hero_Only 是 mod 自己造的新名字，
+         **没有任何 FactionDef 引用它** → 背景被悄悄丢掉 →
+         fixedChildBackstories 引用不到 → 游戏回退到全局随机池 →
+         玩家在选人界面按「随机」就换成了完全不相干的官方背景。
+         所以必须显式写 false：不管有没有派系用，都给我加载。 -->
+    <requiresSpawnCategory>false</requiresSpawnCategory>
+    <!-- 女主专属背景池（同男主，见上方说明）。
+         女主的背景池不能填 Milira_General —— 那是米莉拉原版的池子，
+         里面有几十个背景，随机起来照样会串。 -->
+    <spawnCategories>
+      <li>TianJiang_Heroine_Only</li>
+    </spawnCategories>
+  </BackstoryDef>
+
+  <!-- ══════════════════════════════════════════════════════════════
+       女主 · 成年
+       ══════════════════════════════════════════════════════════════
+       设定：进入卡利多核心科研梯队，私自折跃到地表，
+       用非常冒失的方式救下了主角。这段经历改变了她的一生。
+       注：这就是我们开场 galgame 里演的"那一天"之后的事。
+       ══════════════════════════════════════════════════════════════ -->
+  <BackstoryDef>
+    <defName>TianJiang_Heroine_Adulthood</defName>
+    <identifier>TianJiang_Heroine_Adulthood</identifier>
+    <slot>Adulthood</slot>
+
+    <title>偷跑到地表的米莉拉</title>
+    <titleFemale>偷跑到地表的米莉拉</titleFemale>
+    <titleShort>地表偷跑者</titleShort>
+    <titleShortFemale>地表偷跑者</titleShortFemale>
+
+    <description>成年后的[PAWN_nameDef]进入了卡利多的核心科研梯队，希望能接触到地表的生命。但天空之城对地表的严格封锁让她感到无望。在一次利用折跃装置避开巡逻队的私人「偷跑」行动中，她第一次踏上了地表，并以一种非常直接且冒失的方式干预了一场野兽袭击。这次禁忌之旅不仅让她意识到地表的危险，却也彻底改变了她的一生。</description>
+
+    <!-- 成年背景的技能加成，会和童年那份叠加。
+         所以她的最终数值大约是：
+           智识 5+6=11、射击 3+5=8、手工 2+4=6、
+           社交 -2、种植 -3、驯兽 -3、烹饪 -3
+         （负数只会往下压，最低到 0 级为止） -->
+    <skillGains>
+      <Intellectual>6</Intellectual>
+      <Shooting>5</Shooting>
+      <Crafting>4</Crafting>
+      <Social>-2</Social>
+      <Plants>-3</Plants>
+      <Animals>-3</Animals>
+    </skillGains>
+
+    <workDisables>None</workDisables>
+    <requiredWorkTags>None</requiredWorkTags>
+    <shuffleable>false</shuffleable>
+    <!-- ★ 2026-11-01 四修（可能就是「随机改背景」的真凶）：
+         requiresSpawnCategory 决定「这个背景要不要被 BackstoryDatabase 收录」。
+         默认值是 true —— 意思是：只有当某个 FactionDef 的 backstoryCategories
+         里出现了它的 spawnCategories，这个背景才会被加载进全局背景库。
+         我们的分类 TianJiang_Hero_Only 是 mod 自己造的新名字，
+         **没有任何 FactionDef 引用它** → 背景被悄悄丢掉 →
+         fixedChildBackstories 引用不到 → 游戏回退到全局随机池 →
+         玩家在选人界面按「随机」就换成了完全不相干的官方背景。
+         所以必须显式写 false：不管有没有派系用，都给我加载。 -->
+    <requiresSpawnCategory>false</requiresSpawnCategory>
+    <spawnCategories>
+      <li>TianJiang_Heroine_Only</li>
+    </spawnCategories>
+  </BackstoryDef>
+
+</Defs>

@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       「天降之物」—— 男主 与 女主 的 PawnKindDef（角色模板）
+       ============================================================
+       什么是 PawnKindDef？
+       它定义"这一类人的生成规则"：什么种族、什么性别、穿什么衣服、
+       用什么背景故事、名字从哪个词库里抽。
+
+       PawnKindDef 能固定什么、不能固定什么（实测结论）：
+         ✔ 能固定：性别 fixedGender、年龄 minGenerationAge/maxGenerationAge、
+                   背景 fixedChildBackstories / fixedAdultBackstories、
+                   强制穿的衣服 apparelRequired、发型 forcedHair、发色 forcedHairColor
+         ✘ 不能固定：头型、体型、发型变体（米莉拉的发型不是 HairDef，是 HAR 的
+                   bodyAddon 变体，只能用 C# 反射设置 —— 见 CharacterSpawner.cs）
+       ============================================================ -->
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       男主 —— 智人种（Human），男性，背景故事固定
+       ══════════════════════════════════════════════════════════
+       剧本开局只有他一个人。
+       他的名字不在 XML 里固定 —— 玩家在选剧本界面会看到"随机"一个人，
+       想改名字就在那个界面点小人改名。剧情文本里用 {主角} 占位符引用他。
+
+       ★ 称谓（label）改过一次（2026-11-04）
+         原来叫「坠落者」（配 DropPods 空投落地）。
+         但剧本前传讲的是"他十八岁骑马离开小镇、在外面找了十年"，
+         所以他不是被人扔下来的，是**自己走到这里的旅人**。
+         现在 label = 旅者，开局也不再空投（见 Scenario_TianJiang.xml
+         的 PlayerPawnsArriveMethod 已改成 Standing）。
+         选人界面上显示的就是"1× 旅者"。 -->
+  <PawnKindDef ParentName="BasePlayerPawnKind">
+    <defName>TianJiang_Hero</defName>
+    <label>旅者</label>
+
+    <!-- race 不写：BasePlayerPawnKind 已经是 <race>Human</race>，继承即可 -->
+    <defaultFactionDef>PlayerColony</defaultFactionDef>
+
+    <!-- 固定男性 -->
+    <fixedGender>Male</fixedGender>
+
+    <!-- 年龄：成年，别随机成 16 岁小孩 -->
+    <minGenerationAge>24</minGenerationAge>
+    <maxGenerationAge>32</maxGenerationAge>
+
+    <!-- ★ 背景故事固定 —— 指向 Backstory_TianJiang.xml 里那两个 Def。
+         内容现在是占位符，你自己填。
+
+         ★ 2026-11-01 修「选人界面按随机背景会变」的 bug：
+         fixedChildBackstories 在**某些生成路径下会被绕过**
+         （玩家在选人界面点「随机」按钮时走的是另一套重新生成逻辑），
+         结果小人被换成官方的随便某个背景，连开局条件都对不上。
+
+         修法：下面再加一个 backstoryCategories，把"可随机池"
+         收窄成本 mod 专属的两个分类（Backstory_TianJiang.xml 里
+         那四个 Def 的 spawnCategories 也只属于这两个分类）。
+         这样即使 fixed 列表被绕过，随机也只会在这两个背景之间抽，
+         等于变相固定。
+         注意：BackstoryDef 那边必须写一模一样的分类名，否则池子是空的。 -->
+    <fixedChildBackstories>
+      <li>TianJiang_Hero_Childhood</li>
+    </fixedChildBackstories>
+    <fixedAdultBackstories>
+      <li>TianJiang_Hero_Adulthood</li>
+    </fixedAdultBackstories>
+    <!-- ★ 2026-11-01 三修（关键）：
+         上一版同时写了 backstoryCategories 和 backstoryFiltersOverride，
+         日志直接报：
+           ERROR Config error in TianJiang_Hero:
+             both backstoryCategories and backstoryCategoriesOverride are defined
+         —— 这两个字段互斥，只能留一个，写两个的结果是**两个都被拒绝**，
+         等于什么都没设置，所以按「随机」照样能换背景。
+         这里只保留官方的 backstoryFiltersOverride（官方 PawnKinds_Tribal.xml:96
+         与工坊 Kiiro_Valor 都是这么写的），删掉 backstoryCategories。 -->
+    <backstoryFiltersOverride>
+      <li>
+        <categoriesChildhood>
+          <li>TianJiang_Hero_Only</li>
+        </categoriesChildhood>
+        <categoriesAdulthood>
+          <li>TianJiang_Hero_Only</li>
+        </categoriesAdulthood>
+      </li>
+    </backstoryFiltersOverride>
+
+    <!-- ★ 这两个 Range 必须都写，否则游戏报：
+         Config error in TianJiang_Hero: initial resistance range is undefined
+         for humanlike pawn kind.
+         BasePlayerPawnKind 只给了 initialWillRange，没给 resistance range，
+         但人形 PawnKind 两个都必须是有效值。
+         我们是玩家自己的殖民者，不需要"招降"，两个都给 0。 -->
+    <initialWillRange>0~0</initialWillRange>
+    <initialResistanceRange>0~0</initialResistanceRange>
+
+    <!-- 开局装备：便宜的基础衣服，摔下来的人不该穿得多体面 -->
+    <apparelMoney>300~500</apparelMoney>
+    <apparelTags>
+      <li>IndustrialBasic</li>
+    </apparelTags>
+    <apparelAllowHeadgearChance>0</apparelAllowHeadgearChance>
+
+    <weaponTags />
+    <inventoryOptions />
+    <chemicalAddictionChance>0</chemicalAddictionChance>
+    <techHediffsChance>0</techHediffsChance>
+  </PawnKindDef>
+
+
+  <!-- ══════════════════════════════════════════════════════════
+       女主 —— 米莉拉（Milira），女性，名字/背景/装备全部固定
+       ══════════════════════════════════════════════════════════
+       ★ 她不在剧本开局出现，是剧情里由 C# 生成后加入殖民地的
+         （见 Source/Story/StoryProgress.cs 的 SpawnHeroine）。
+
+       ParentName="Milira_PawnBase" 继承自米莉拉本体：
+         race = Milira_Race、fixedGender = Female、
+         minGenerationAge = 75、maxGenerationAge = 300、
+         自带 Milira_ShortFly 能力、异种锁定 Baseliner
+
+       ★ 年龄定为 150 岁段（2026-11-01 改，原为 90~95）
+         理由有三条，缺一条都不该这么定：
+         ① 米莉拉的寿命尺度是人类的 3~5 倍：本体 ageGenerationCurve 的分布是
+            (75,0) (100,30) (150,100) (200,100) (250,20) (300,2)，
+            也就是 75 岁才开始被生成、150~200 岁是主力人群、300 岁才是上限。
+            在她们的尺子里，90 岁相当于人类的"刚成年没几年"。
+         ② 这条剧情线后面要写亲密关系/恋爱。虽然游戏机制的成年线
+            （lifeStageAges 里 HumanlikeAdult 的 minAge）是 18 岁，
+            但把女主定在"这个种族里已经活了一百五十年、当过多年巡天者"的位置，
+            叙事上才立得住 —— 一个 90 岁的米莉拉在她们社会里还是年轻姑娘。
+         ③ 我们自己写进背景故事的履历（教会之女 → 巡天者服役六年）需要时间厚度，
+            十几二十年撑不起"服役六年"这种设定。
+
+         ⚠ 想改年龄要同时改两处，否则会互相打架：
+            · 这里的 minGenerationAge / maxGenerationAge
+            · Source/Story/CharacterSpawner.cs 的 fixedBiologicalAge / fixedChronologicalAge
+          两处数字必须落在同一区间里，否则日志会报
+          "Tried 300 times to generate age for 塞琳"（生成器凑不出合法年龄）。 -->
+  <PawnKindDef ParentName="Milira_PawnBase">
+    <defName>TianJiang_Heroine</defName>
+    <label>塞琳</label>
+
+    <!-- 加入玩家派系（生成时还会再 SetFaction 一次，这里是双保险）
+         ⚠ 字段名是 defaultFactionDef 不是 defaultFactionType。
+         实测：PawnKindDef 上不存在 defaultFactionType（编译报 CS1061），
+         只有 defaultFactionDef。米莉拉本体写的 defaultFactionType 是无效字段，
+         RimWorld 读 XML 时会静默忽略它 —— 别照抄。 -->
+    <defaultFactionDef>PlayerColony</defaultFactionDef>
+
+    <fixedGender>Female</fixedGender>
+    <minGenerationAge>145</minGenerationAge>
+    <maxGenerationAge>160</maxGenerationAge>
+
+    <!-- 背景故事固定（原理同男主，见上方注释）。
+         下面的 backstoryCategories 是兜底：即使 fixed 列表被绕过，
+         随机也只会在这两个背景里抽。 -->
+    <fixedChildBackstories>
+      <li>TianJiang_Heroine_Childhood</li>
+    </fixedChildBackstories>
+    <fixedAdultBackstories>
+      <li>TianJiang_Heroine_Adulthood</li>
+    </fixedAdultBackstories>
+    <!-- ★ 男主用的同一个修正：只留 backstoryFiltersOverride，不写 backstoryCategories。 -->
+    <backstoryFiltersOverride>
+      <li>
+        <categoriesChildhood>
+          <li>TianJiang_Heroine_Only</li>
+        </categoriesChildhood>
+        <categoriesAdulthood>
+          <li>TianJiang_Heroine_Only</li>
+        </categoriesAdulthood>
+      </li>
+    </backstoryFiltersOverride>
+
+    <combatPower>200</combatPower>
+    <isFighter>true</isFighter>
+    <factionLeader>false</factionLeader>
+    <itemQuality>Legendary</itemQuality>
+
+    <!-- 不让她自己随机买衣服 —— 装备由 C# 一件件穿上并上锁。
+         apparelMoney 0 表示"预算为 0"，生成时身上是裸的，正好留给 C# 穿。 -->
+    <apparelMoney>0</apparelMoney>
+    <apparelTags />
+    <apparelAllowHeadgearChance>0</apparelAllowHeadgearChance>
+    <weaponTags />
+    <weaponMoney>0</weaponMoney>
+
+    <inventoryOptions />
+    <chemicalAddictionChance>0</chemicalAddictionChance>
+    <techHediffsChance>0</techHediffsChance>
+
+    <!-- ★ 注意：这里**不要**再写一个 backstoryCategories 指向 Milira_General。
+         一个 PawnKindDef 里同一个字段写两次，后一个会整体覆盖前一个 ——
+         那样上面那个 TianJiang_Heroine_Only 就白写了，
+         随机池又变回米莉拉原版那几十个背景。
+         （2026-11-01 我自己踩过：一开始两个都留着，等于没修。） -->
+  </PawnKindDef>
+
+</Defs>

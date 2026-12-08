@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ============================================================
+       「天降之物」剧本（ScenarioDef）
+       ============================================================
+       这个文件决定"开局是什么样"：
+         · 剧本名、描述
+         · 开局几个小人、什么种族（这里 = 男主一个人，智人种/旅者）
+         · 直接站在地图上开局（不空投、不坠毁）
+         · 开局带什么：包装生存食物 38、医药 20、马 2 匹、传奇链式霰弹枪 1 把
+       （注：这里原本还有一段原生开场文字，已移除，开局剧情改由 galgame 界面演）
+
+       ★ 怎么在游戏里找到它
+         主菜单 → 新殖民地 → 剧本列表 → 找「天降之物」
+
+       ★ 想改开局剧情（galgame 界面里演的那段）
+         不在这个文件里。去改 Story/Story_Milira.json 的 prologueStart 那些节点。
+         这个文件只负责"开局生成谁、带什么东西、怎么落地"。
+
+       ★ 想改剧本的名称 / 简介 / 描述（剧本列表里显示的那几行）
+         名称   → <label>「天降之物」
+         简介   → <scenario><summary>  ← 列表里标题下面那行小字
+         描述   → <description>       ← 点进剧本后看到的那段
+       ============================================================ -->
+
+  <ScenarioDef ParentName="ScenarioBase">
+    <defName>TianJiang</defName>
+    <label>天降之物</label>
+
+    <description>20年前，年幼的你被一位“天空精灵”救下，二十年后，当你与曾经的救命恩人再次相遇之时……你会怎样对她呢？</description>
+
+    <scenario>
+      <summary>一个人与米莉拉，在这颗边缘星球上共同冒险的故事。</summary>
+
+      <parts>
+
+        <!-- ═══════════════════════════════════════════════════════════
+             ① 开场文字　【2026-11-03 已移除】
+
+             这里原本是一段 ScenPart_GameStartDialog，就是玩家进地图后
+             第一屏弹出的那块黑白文字。
+
+             ★ 为什么要删
+               开局剧情现在改由 galgame 界面来演（见 Story_Milira.json
+               里的 prologueStart，以及 StoryProgress.TryPlayPrologue）。
+               原生对话框是 RimWorld 自己弹的，一定抢在 galgame 界面之前，
+               玩家会先看一屏黑底白字、点掉之后才轮到 galgame。
+               两个开场叠在一起观感很差，所以整段删掉了。
+
+             ★ 想把它找回来
+               按原样写回去即可（注意两个开场只能留一个）：
+                 li Class="ScenPart_GameStartDialog" 里放
+                   def  = GameStartDialog
+                   text = 你的开场文字
+                   closeSound = GameStartSting
+             ═══════════════════════════════════════════════════════════ -->
+        <!-- ─────────────────────────────────────────────────
+             ② 开局人员 —— 只有男主一个人
+             ★ 这是"开局只有男主"的关键一行。
+
+             ScenPart_ConfigPage_ConfigureStartingPawns_KindDefs 的意思：
+             "开局的人员按下面列出的种族模板生成，玩家在开局界面可以改名字/外观"。
+
+             kindDef    = TianJiang_Hero（我们在 PawnKind_TianJiang.xml 里定义的）
+             count      = 1（只要一个人）
+             requiredAtStart = true（不能删掉他，必须带着开局）
+             pawnChoiceCount = 1（不给他挑同伴的选项）
+
+             ⚠ 如果把 requiredAtStart 改成 false，玩家就能把他删掉，
+               改成 0 人开局 —— 剧情会崩（没有男主可引用）。
+             ───────────────────────────────────────────────── -->
+        <li Class="ScenPart_ConfigPage_ConfigureStartingPawns_KindDefs">
+          <def>ConfigurePawnsKindDefs</def>
+          <pawnChoiceCount>1</pawnChoiceCount>
+          <kindCounts>
+            <li>
+              <kindDef>TianJiang_Hero</kindDef>
+              <count>1</count>
+              <requiredAtStart>true</requiredAtStart>
+            </li>
+          </kindCounts>
+        </li>
+
+        <!-- ─────────────────────────────────────────────────
+             ③ 入场方式 —— 直接站在地上
+             （2026-11-04 从 DropPods 改过来）
+
+             DropPods = 用空投舱从天上砸下来（原来的设定，
+                         配 PawnKindDef 里那个旧称谓「坠落者」）
+             Standing = 开局就站在地图上，没有空投舱、没有坠毁痕迹
+
+             ★ 为什么改
+               前传剧情里他不是被人扔下来的 —— 他十八岁骑马离开小镇，
+               在外面找了十年。现在他只是一个走到这片土地的旅人，
+               所以 PawnKindDef 的称谓也从「坠落者」改成了「旅者」，
+               选人界面上显示的就是「1× 旅者」。
+        ───────────────────────────────────────────────── -->
+        <li Class="ScenPart_PlayerPawnsArriveMethod">
+          <def>PlayerPawnsArriveMethod</def>
+          <method>Standing</method>
+          <visible>false</visible>
+        </li>
+
+        <!-- ─────────────────────────────────────────────────
+             ④ 开局物资 —— 一个旅人随身带的东西
+             （2026-11-04 按用户要求整体换过）
+
+             ★ 配置清单（就这四样，其他全部删了）
+               包装生存食物 MealSurvivalPack × 40
+               医药 MedicineIndustrial     × 20
+               马   Horse                  × 2
+               链式霰弹枪 Gun_ChainShotgun × 1（传奇级）
+
+             ★ 数量怎么定的（以后想改就按这个算）
+               参照原版「坠机落难」剧本（3 人 + 1 宠物）：
+                 食物 = 50（直接给）+ 7（撒在附近）= 57 份  →  每人 19 份
+                 医药 = 30 份                      →  每人 10 份
+               本剧本开局 2 人（男主 + 女主，女主稍后才入队），所以
+                 食物 19 × 2 = 38、医药 10 × 2 = 20。
+               两匹马吃草不吃包装食物、也不吃药，不占份额。
+
+             ★ 为什么把链式霰弹枪示意成传奇级
+               他在外面漂了十年，这把枪是这十年里攒下来的家当，
+               用 <quality> 字段直接指定品质（原版的 StartingThing_Defined
+               支持这个字段，工坊里也有剧本这么写过）。
+
+             ★ 想加东西
+               照样复制一个 <li Class="ScenPart_StartingThing_Defined"> 块，
+               thingDef 填物品内部名、count 填数量。
+               想要动物就用 ScenPart_StartingAnimal + animalKind。
+        ───────────────────────────────────────────────── -->
+        <!-- 包装生存食物：不用煮、不会坏，路上吃这个 -->
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>MealSurvivalPack</thingDef>
+          <count>40</count>
+        </li>
+
+        <!-- 医药：治疗用，不是大药也不是草药 -->
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>MedicineIndustrial</thingDef>
+          <count>20</count>
+        </li>
+
+        <!-- 两匹马：行军和负重都靠它们
+             （原版剧本里"宠物"那一项用的就是这个 ScenPart）
+             bondToRandomPlayerPawnChance = 0：不自动绑定。
+             绑定是"当成宠物/绑定的动物"的意思，两匹马同时绑给同一个人也奇怪，
+             留 0 让玩家自己驯更自然。 -->
+        <li Class="ScenPart_StartingAnimal">
+          <def>StartingAnimal</def>
+          <animalKind>Horse</animalKind>
+          <count>2</count>
+          <bondToRandomPlayerPawnChance>0</bondToRandomPlayerPawnChance>
+        </li>
+
+        <!-- 链式霰弹枪：开局唯一的武器，传奇级 -->
+        <li Class="ScenPart_StartingThing_Defined">
+          <def>StartingThing_Defined</def>
+          <thingDef>Gun_ChainShotgun</thingDef>
+          <count>1</count>
+          <quality>Legendary</quality>
+        </li>
+
+      </parts>
+    </scenario>
+  </ScenarioDef>
+
+</Defs>

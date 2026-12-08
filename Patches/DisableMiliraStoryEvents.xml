@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!-- 【踩过的坑，千万别改回去】
+     根元素必须是 <Patch>，不是 <Patches>。
+     写成 <Patches> 游戏会报：
+       ERROR Unexpected document element in patch XML; got Patches, expected 'Patch'
+     然后整个补丁文件被跳过 —— 等于没禁，米莉拉的折翼天使照样会掉下来。 -->
+<Patch>
+
+  <!-- ============================================================
+       禁用米莉拉（Milira Race）本体的「折翼天使」剧情事件
+       ============================================================
+
+       【为什么要禁】
+       米莉拉 mod 自带一条剧情线：开局第 2 天，一个受伤的米莉拉从天上掉下来
+       （事件名「折翼天使」/ Wounded Angel），后续还有教会接洽、循环任务等。
+
+       这条线和「天降之物」的相遇剧情**撞车**：
+         · 我们的女主是剧情里自己生成的（塞琳）
+         · 米莉拉的折翼天使是另一只米莉拉，也会掉进殖民地
+       两个都开 = 玩家会看到两个从天而降的米莉拉，剧情完全乱套。
+
+       而且原版那条线还带一堆后续：第 9 天教会上门、第 30 天起循环任务、
+       米莉拉派系对玩家永久敌对等等，会把我们的剧本搅乱。
+
+       【原理】
+       米莉拉不是用"随机事件池"触发这条线的，而是在
+       1.6/Patches/Milira_StorytellerPatch.xml 里往所有叙事者的
+       BaseStoryteller 上挂了三个 storyteller comp：
+
+         comp 1 → StorytellerCompProperties_SingleOnceFixed
+                  fireAfterDaysPassed=2   incident=Milira_FallenAngel_Drop
+         comp 2 → StorytellerCompProperties_SingleOnceFixed
+                  fireAfterDaysPassed=9   incident=Milira_ChurchIntro
+         comp 3 → Milira.StorytellerCompProperties_RandomMiliraQuest_Church
+                  （第 30 天起的教会循环任务）
+
+       所以只要在**所有 mod 都打完补丁之后**，把这三个 comp 从
+       BaseStoryteller 上摘掉，米莉拉的剧情线就整条不启动了。
+       它的 IncidentDef / QuestScriptDef 定义本身还在，只是没人会去触发它们。
+
+       【加载顺序为什么能保证】
+       About.xml 里已经写了：
+         <forceLoadAfter>
+           <li>Ancot.MiliraRace</li>
+         </forceLoadAfter>
+       所以我们这个补丁文件一定在米莉拉的补丁文件之后执行 ——
+       顺序反了的话，我们删完它又加回来，等于白删。
+
+       【如果米莉拉以后更新了、改了 comp 结构】
+       最坏情况：删不掉，折翼天使照常弹。
+       不会崩游戏，只是剧情会撞车。
+       排查方法：看游戏日志里有没有 "MiliraStory" 相关报错，
+       或者用开发者模式的 Def 编辑器看 BaseStoryteller 的 comps 还剩几个。
+
+       【想临时恢复米莉拉原版剧情】
+       把本文件改名成 xxx.xml.bak，重启游戏即可。
+       ============================================================ -->
+
+  <!-- ══════════════════════════════════════════════════════════
+       ① 摘掉「折翼天使」掉落事件（第 2 天）
+       ══════════════════════════════════════════════════════════
+       xpath 说明：
+         Defs/StorytellerDef[@Name="BaseStoryteller"]  → 所有叙事者的抽象基类
+         /comps/li[incident="Milira_FallenAngel_Drop"] → 只删 incident 等于这个的那一项
+
+       <success>Always</success> 很关键：
+         万一米莉拉没装 / 版本变了 / 它没挂这个 comp，
+         xpath 就选不到任何节点，默认行为会报红字。
+         写 Always 就是"不管删到没删到，都算成功"。
+       ══════════════════════════════════════════════════════════ -->
+  <Operation Class="PatchOperationRemove">
+    <success>Always</success>
+    <xpath>Defs/StorytellerDef[@Name="BaseStoryteller"]/comps/li[incident="Milira_FallenAngel_Drop"]</xpath>
+  </Operation>
+
+  <!-- ② 摘掉「天羽教会传教士」事件（第 9 天） -->
+  <Operation Class="PatchOperationRemove">
+    <success>Always</success>
+    <xpath>Defs/StorytellerDef[@Name="BaseStoryteller"]/comps/li[incident="Milira_ChurchIntro"]</xpath>
+  </Operation>
+
+  <!-- ③ 摘掉「教会循环任务」（第 30 天起，每 5 天一次）
+       这一项不是按 incident 匹配的，而是按 comp 的类名匹配。 -->
+  <Operation Class="PatchOperationRemove">
+    <success>Always</success>
+    <xpath>Defs/StorytellerDef[@Name="BaseStoryteller"]/comps/li[@Class="Milira.StorytellerCompProperties_RandomMiliraQuest_Church"]</xpath>
+  </Operation>
+
+  <!-- ④⑤ 【2026-11-01 五修：这两条已经删掉了，别再写回来】
+       ~~~~~~~~
+       原来这里还有两条 PatchOperationRemove，直接删掉
+       IncidentDef[defName="Milira_FallenAngel_Return"] 和
+       IncidentDef[defName="Milira_FallenAngel_ToChurch"]。
+
+       结果日志里冒出两条红字：
+         ERROR Failed to find RimWorld.IncidentDef named Milira_FallenAngel_Return.
+         ERROR Failed to find RimWorld.IncidentDef named Milira_FallenAngel_ToChurch.
+       堆栈是：
+         at Verse.DefDatabase`1.GetNamed(String defName, Boolean errorOnFail)
+         at Verse.GenDefDatabase.GetDef(Type defType, String defName, Boolean errorOnFail)
+         at RimWorld.DefOfHelper.BindDefsFor(Type type)
+
+       原因：Milira.dll 里有 [DefOf] 静态类，启动时会按名字把这两个
+       IncidentDef 绑到自己的静态字段上。我们把 Def 删了，绑定就失败，
+       于是刷红字。删掉 IncidentDef 本身也**完全没必要**：
+       它们的 baseChance=0、minRefireDays=99999，本就不在随机事件池里，
+       只可能被上面那三条 storyteller comp 调用 —— comp 摘掉了就没人调。
+
+       结论：只摘 comp，别删 IncidentDef。少删一条 Def，少两条红字。
+       如果将来米莉拉改用别的触发方式、非要删 Def 不可，
+       记得先确认它的 [DefOf] 类有没有引用，没有才能删。
+       ~~~~~~~~ -->
+
+</Patch>

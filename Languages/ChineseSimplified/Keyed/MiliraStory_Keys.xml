@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+  <!-- ═══════════════════════════════════════════════════════════════
+       剧情框架的界面文字
+       ═══════════════════════════════════════════════════════════════
+       说明：所有代码里用的 "MiliraStory_XXX".Translate() 都在这里。
+       中文简体在这个文件里；要加英文就在
+       Languages/English/Keyed/MiliraStory_Keys.xml 下建同结构文件。
+       ═══════════════════════════════════════════════════════════════ -->
+
+  <!-- 信件上的「继续」按钮 -->
+  <MiliraStory_Continue>继续</MiliraStory_Continue>
+
+  <!-- galgame 界面里提示玩家点击继续 -->
+  <MiliraStory_ClickToContinue>点击任意处继续</MiliraStory_ClickToContinue>
+
+  <!-- 剧情节点找不到时的错误提示 -->
+  <MiliraStory_NodeMissing>剧情节点丢失，请检查剧本 JSON 文件</MiliraStory_NodeMissing>
+
+  <!-- 错误界面上的关闭按钮 -->
+  <MiliraStory_Close>关闭</MiliraStory_Close>
+
+  <!-- 女主出场时右上角弹出的提示（{0} = 她的名字） -->
+  <MiliraStory_HeroineArrived>{0} 加入了殖民地</MiliraStory_HeroineArrived>
+
+  <!-- 玩家把信封右键关掉后，系统把信放回信栈时的提示 -->
+  <MiliraStory_LetterRecovered>这封信还没有处理，已经放回信栈了（右键关闭不会跳过剧情）</MiliraStory_LetterRecovered>
+
+  <!-- 老存档里女主生成那封信被误跳过时，系统自动补救的提示 -->
+  <MiliraStory_HeroineRecovered>剧情重新接上了：女主已经登场</MiliraStory_HeroineRecovered>
+
+  <!-- 折跃演出之前那个过渡弹窗上唯一的按钮文字 -->
+  <MiliraStory_SetOff>出发</MiliraStory_SetOff>
+
+</LanguageData>

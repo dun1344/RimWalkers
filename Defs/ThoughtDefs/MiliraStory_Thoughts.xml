@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <!-- ═══════════════════════════════════════════════════════════════════
+       MiliraStory_Thoughts.xml — 剧情专用好感记忆（2026-11-03 新增）
+
+       【这是什么】
+       一条"社会记忆"（Thought_MemorySocial），小人之间的关系面板里能看到。
+       它不像原版闲聊那样固定 +0.66，而是**每条自己带数值** ——
+       剧情说加多少就是多少。实现见 Source/Story/StoryOpinion.cs 的
+       StoryThought_MemorySocial 类。
+
+       【谁会用到它】
+       剧本 JSON 里某个节点写了 "opinion": 12，
+       播到那一句时就会给主角和女主双方各加一条这样的记忆，各 +12。
+       不写 opinion 的节点完全不受影响。
+
+       【想改文案】改下面 stages 里的 label 就行，不用重新编译 dll。
+       ═══════════════════════════════════════════════════════════════════ -->
+
+  <ThoughtDef>
+    <defName>MiliraStory_StoryOpinion</defName>
+
+    <!-- ★ 关键：指向本 mod 自己写的记忆类。
+         换成 Thought_MemorySocial（原版类）也能跑，但那样数值会走
+         stages 里的 baseOpinionOffset（固定值），剧情想加多少加不了。
+         所以这里必须是我们的类。 -->
+    <thoughtClass>MiliraStory.Story.StoryThought_MemorySocial</thoughtClass>
+
+    <!-- 记忆最多叠多少条。剧情事件不会特别多，但玩家可能反复触发
+         不同节点，给个宽裕值避免被截断。 -->
+    <stackLimit>50</stackLimit>
+
+    <!-- 持续 60 天。原版深谈是 20 天。
+         剧情里的"心动"应该比日常闲聊留得久一点。 -->
+    <durationDays>60</durationDays>
+
+    <stages>
+      <li>
+        <!-- 这条文案会出现在小人的「社交」标签页里，和原版的「闲聊」「深谈」并排显示。
+             ★ 除了剧情真的加减好感之外，它现在还承担一个作用：
+               让社交面板始终认得"剧情指定的那一对"（详见 StoryOpinion.EnsureStoryMemory）。
+               所以文案要写成一句"关系存在"的说法，而不是"刚刚发生了什么"，
+               否则数值为 0 的那条看起来会很怪。 -->
+        <label>命运的交集</label>
+        <!-- ★ 注意：这个数值**会被我们的记忆类覆盖**（用每条的 customOffset），
+             这里填 0 就够了。留着这个字段只是为了让 Def 结构完整。 -->
+        <baseOpinionOffset>0</baseOpinionOffset>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+</Defs>

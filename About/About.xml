@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ModMetaData>
+  <!-- ═══════════════════════════════════════════════════════════════
+       Milira Story — 米莉拉剧情框架
+       ───────────────────────────────────────────────────────────────
+       这不是一个"讲完一个故事"的 mod，而是一个「剧本解释器」：
+       mod 本身不含剧情，剧情全部写在
+         Story/Story_Milira.json
+       这个文件里。换一个 json 就是另一个故事，不用重新编译代码。
+
+       设计目标是让"不会写代码的人也能改剧情" —— 详见
+       Story/README.txt
+       ═══════════════════════════════════════════════════════════════ -->
+
+  <packageId>MiliraStory.Framework</packageId>
+  <name>Milira Story 剧情框架</name>
+  <author>MiliraStory</author>
+  <description>为米莉拉（Milira）种族提供的 galgame 式固定剧情框架。
+
+本 mod 只提供「骨架」：一条从开局走到底的剧情线，在达成里程碑时弹出原生画风的信件，点「继续」后暂停游戏并以黑屏渐变切入 galgame 界面。
+
+剧情内容本身写在 JSON 文件里，可以自由替换，无需重新编译。</description>
+
+  <!-- 支持的版本。1.7 = Waylith 引擎（.NET 10）。 -->
+  <supportedVersions>
+    <li>1.7</li>
+  </supportedVersions>
+
+  <!-- ═══ 依赖 ═══
+       modDependencies 是 1.7 的新写法（按版本区分依赖）。
+       我们只依赖 Milira 本体 + 它自己依赖的东西，不依赖它的各种扩展。 -->
+  <modDependencies>
+    <li>
+      <packageId>Ancot.MiliraRace</packageId>
+      <displayName>Milira Race</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/3256974620</steamWorkshopUrl>
+    </li>
+    <!-- Harmony：用来修「选人界面按随机会把固定背景改掉」这个问题。
+         游戏本体不带 0Harmony.dll，必须由这个 mod 提供。
+         绝大多数 RimWorld mod 都依赖它，订阅基本是标配；
+         但如果用户没订阅，本 mod 会加载失败 —— 所以这里必须写清楚。 -->
+    <li>
+      <packageId>brrainz.harmony</packageId>
+      <displayName>Harmony</displayName>
+      <steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl>
+    </li>
+  </modDependencies>
+
+  <!-- ═══ 加载顺序 ═══
+       剧情 mod 必须排在种族 mod 之后加载，否则读不到对方定义的 Def
+       （比如 Milira_Race 这个 ThingDef、Milira_Colonist 这个 PawnKindDef）。
+       Harmony 必须排在最前面 —— 我们的补丁要挂到它的 API 上。 -->
+  <forceLoadAfter>
+    <li>Ancot.MiliraRace</li>
+    <li>erdelf.HumanoidAlienRaces</li>
+    <li>brrainz.harmony</li>
+  </forceLoadAfter>
+
+</ModMetaData>

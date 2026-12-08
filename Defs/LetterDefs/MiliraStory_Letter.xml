@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+  ═══════════════════════════════════════════════════════════════════════
+   MiliraStory_Letter.xml — 剧情信封的外观定义
+  ═══════════════════════════════════════════════════════════════════════
+   【这个文件是干什么的】
+   定义"剧情信封"长什么样。用户明确要求「信封画风不变」，
+   所以这里**故意不自定义任何外观**，只是借用官方的 CustomChoiceLetterBase
+   模板 —— 它的颜色、闪烁节奏、到达音效全部和官方带选项信件一致。
+
+   【三个关键字段】
+   · letterClass  → 必须写 StoryLetter，这样才有「继续 / 推迟」两个按钮。
+                    改了类名一定要同步改这里，否则按钮会消失。
+   · color        → 信封图标颜色。写官方那套淡蓝 (95, 151, 191)。
+   · flashInterval → 闪烁间隔（tick）。-1 = 不闪（官方带选项信件也不闪）。
+
+   【给接手的人】
+   想改信封颜色 → 改 color 的 RGB
+   想让它闪 → 把 flashInterval 改成 90 之类的正数
+   想让开信时有音效 → 加一行 <arriveSound>LetterArrive_Good</arriveSound>
+   ═══════════════════════════════════════════════════════════════════════
+-->
+<Defs>
+
+  <!--
+    继承官方抽象基类 CustomChoiceLetterBase。
+    这个基类定义在 Data/Core/Defs/Misc/LetterDefs/CustomChoiceLetters.xml，
+    内容等价于：
+        <letterClass>ChoiceLetter</letterClass>
+        <color>(95, 151, 191)</color>
+        <flashInterval>-1</flashInterval>
+    用 ParentName 继承它 = 外观与官方带选项信件完全一致。
+  -->
+  <LetterDef ParentName="CustomChoiceLetterBase">
+    <defName>MiliraStory_Letter</defName>
+
+    <!-- 剧情信封用的自定义信件类（提供「继续 / 推迟」两个按钮） -->
+    <letterClass>MiliraStory.Story.StoryLetter</letterClass>
+
+    <!-- 信封图标颜色：改动这里会改变右侧信栈里图标的颜色 -->
+    <color>(95, 151, 191)</color>
+
+    <!-- 不闪烁。剧情信件不该抢注意力 -->
+    <flashInterval>-1</flashInterval>
+
+    <!-- 到达音效：用官方"好消息"的提示音，稳妥不突兀 -->
+    <arriveSound>LetterArrive_Good</arriveSound>
+  </LetterDef>
+
+</Defs>
