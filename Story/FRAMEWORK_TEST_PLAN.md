@@ -4,7 +4,7 @@
 
 ## 已有证据与边界
 
-- 管理员独立构建并部署：`bash "E:/DSH/_tools/build_rimwalkers.sh" --deploy` 输出 `BUILD OK` 与 `DEPLOYED`，15 个引用、17 个源文件、89088 字节；部署至 [RimWalkers.dll](<<RimWorld 安装目录>/Mods/RimWalkers/Assemblies/RimWalkers.dll>)。更新程序集后须重启游戏。
+- 管理员独立构建并部署：`bash tools/build.sh --deploy` 输出 `BUILD OK` 与 `DEPLOYED`，15 个引用、17 个源文件、89088 字节；部署至 [RimWalkers.dll](<<RimWorld 安装目录>/Mods/RimWalkers/Assemblies/RimWalkers.dll>)。更新程序集后须重启游戏。
 - 副本重放与模拟复验：`python -B Story/verify_delivery.py` 通过。使用独立临时目录和 `STORY_JSON_PATH` 覆盖，将注入脚本重放两次；完整 JSON 内容相同且等于当前稿，真实剧情文件字节未变。补充推迟相遇、推迟第二幕至20/100天、逐幕解锁断言通过；恢复状态仅为 Python JSON 往返，不是 RimWorld Scribe 测试。
 - 本轮剧情文件 SHA-256：`1574b6e43d8675ee8075a4055bb9d753f2f647def72cbceb7b1a1e63d33432c3`。后续用户精修后应重新静态审计；副本重放对比的是当前临时模板，不是要求用户文案永远等于模板。
 - 管理员独立静态审计：`python Story/audit_framework.py`。134 节点、5 个选择节点、三结局各自终点；13 项资源与 [CG_MANIFEST.md](<<RimWorld 安装目录>/Mods/RimWalkers/Story/CG_MANIFEST.md>) 的节点集合一致，62 节点有真实换行，字面反斜杠 n 为 0。
