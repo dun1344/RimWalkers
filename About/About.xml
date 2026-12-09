@@ -14,7 +14,7 @@
 
   <packageId>RimWalkers.Framework</packageId>
   <name>边缘行迹 RimWalkers</name>
-  <author>RimWalkers</author>
+  <author>dun1344</author>
   <description>为米莉拉（Milira）种族提供的 galgame 式固定剧情框架。
 
 本 mod 只提供「骨架」：一条从开局走到底的剧情线，在达成里程碑时弹出原生画风的信件，点「继续」后暂停游戏并以黑屏渐变切入 galgame 界面。
