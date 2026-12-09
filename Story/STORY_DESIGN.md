@@ -1,6 +1,6 @@
-# RimWalker 完整主线大纲与剧情系统设计案
+# RimWalkers 完整主线大纲与剧情系统设计案
 
-> 本文档为 RimWorld 剧情模组 RimWalker（包名 `RimWalkers.Framework`）阶段 2 核心设计交付件。
+> 本文档为 RimWorld 剧情模组 RimWalkers（包名 `RimWalkers.Framework`）阶段 2 核心设计交付件。
 > 严格遵循单主线篇章、少量关键选择、1 个好结局（通关）与 2 个坏结局（男主亡/女主亡）之约束。
 
 ---

@@ -1,13 +1,13 @@
-# RimWalker 框架验收清单
+# RimWalkers 框架验收清单
 
 当前定位：四幕单主线工程框架；文本不是用户定稿，正式素材由用户准备。本清单是可执行测试步骤，不是已经完成实机测试的报告。
 
 ## 已有证据与边界
 
-- 管理员独立构建并部署：`bash "/e/DSH WorkShop/_tools/build_milira.sh" --deploy` 输出 `BUILD OK` 与 `DEPLOYED`，15 个引用、16 个源文件、84992 字节；部署至 [RimWalkers.dll](<D:/Steam/steamapps/common/RimWorld/Mods/RimWalker/Assemblies/RimWalkers.dll>)。更新程序集后须重启游戏。
+- 管理员独立构建并部署：`bash "E:/DSH/_tools/build_rimwalkers.sh" --deploy` 输出 `BUILD OK` 与 `DEPLOYED`，15 个引用、17 个源文件、89088 字节；部署至 [RimWalkers.dll](<D:/Steam/steamapps/common/RimWorld/Mods/RimWalkers/Assemblies/RimWalkers.dll>)。更新程序集后须重启游戏。
 - 副本重放与模拟复验：`python -B Story/verify_delivery.py` 通过。使用独立临时目录和 `STORY_JSON_PATH` 覆盖，将注入脚本重放两次；完整 JSON 内容相同且等于当前稿，真实剧情文件字节未变。补充推迟相遇、推迟第二幕至20/100天、逐幕解锁断言通过；恢复状态仅为 Python JSON 往返，不是 RimWorld Scribe 测试。
 - 本轮剧情文件 SHA-256：`1574b6e43d8675ee8075a4055bb9d753f2f647def72cbceb7b1a1e63d33432c3`。后续用户精修后应重新静态审计；副本重放对比的是当前临时模板，不是要求用户文案永远等于模板。
-- 管理员独立静态审计：`python Story/audit_framework.py`。134 节点、5 个选择节点、三结局各自终点；13 项资源与 [CG_MANIFEST.md](<D:/Steam/steamapps/common/RimWorld/Mods/RimWalker/Story/CG_MANIFEST.md>) 的节点集合一致，62 节点有真实换行，字面反斜杠 n 为 0。
+- 管理员独立静态审计：`python Story/audit_framework.py`。134 节点、5 个选择节点、三结局各自终点；13 项资源与 [CG_MANIFEST.md](<D:/Steam/steamapps/common/RimWorld/Mods/RimWalkers/Story/CG_MANIFEST.md>) 的节点集合一致，62 节点有真实换行，字面反斜杠 n 为 0。
 - 审计器自身回归：`python -B Story/test_audit_framework.py`，6 项通过。对当前数据及内存中的缺失前置、重复里程碑、台词/信件错误换行、错误天数样本验证；不写入剧情文件，不属于游戏实机测试。
 - 后续章节采用双条件：总游戏天数达到 7/14/20 天，且已访问上一幕的 `act1_end` / `act2_end` / `act3_end`。日期是本局累计游戏时间，不是从上一幕结束后重新等待 7 天。
 - 代码已加入 `requireNode` 解析、访问记录和 `Scribe` 存档字段；源码检查、离线模拟均不能替代真实 RimWorld 存读档验证。
@@ -56,7 +56,7 @@
 
 ## 素材补齐后另测
 
-- [ ] 按 [CG_MANIFEST.md](<D:/Steam/steamapps/common/RimWorld/Mods/RimWalker/Story/CG_MANIFEST.md>) 放置 13 项 PNG；保留文件名、JSON 资源路径和节点 ID。
+- [ ] 按 [CG_MANIFEST.md](<D:/Steam/steamapps/common/RimWorld/Mods/RimWalkers/Story/CG_MANIFEST.md>) 放置 13 项 PNG；保留文件名、JSON 资源路径和节点 ID。
 - [ ] 重跑静态审计，确认对应资源 `present` 为 true；文件存在性不代替内容检查。
 - [ ] 六个 CG 锚点各显示正确图片、无误用立绘；其他背景和透明立绘正常。检查裁切、宽高比和文字遮挡。
 

@@ -1,4 +1,4 @@
-# RimWalker 开发者只读预览（Dev Preview）
+# RimWalkers 开发者只读预览（Dev Preview）
 
 ## 这是什么
 急着测试剧情、不想等 7/14/20 天正式触发门槛时，用开发者模式直接点开任意一段剧情，
