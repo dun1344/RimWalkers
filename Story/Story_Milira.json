@@ -35,7 +35,7 @@
       "b": "heroine"
     }
   ],
-  "opinionThoughtDef": "MiliraStory_StoryOpinion",
+  "opinionThoughtDef": "RimWalkers_StoryOpinion",
   "_note_strict_1": "strictOpinion: 是否彻底接管 socialPairs 里那些人的好感数值（2026-11-04 新增）。",
   "_note_strict_2": "               true  = 好感总数只认剧情事件；闲聊、特质冲突、亲属/恋人加成统统不算。",
   "_note_strict_3": "                       （代价：将来成了恋人也不会因为是恋人而多出好感，只能靠剧情给）",

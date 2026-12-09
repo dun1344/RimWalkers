@@ -28,9 +28,9 @@
 using System.Collections.Generic;
 using Verse;
 using RimWorld;
-using MiliraStory.UI;
+using RimWalkers.UI;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// 剧情进度。挂在 Game 上，随存档一起保存。
@@ -592,7 +592,7 @@ namespace MiliraStory.Story
                 {
                     if (Prefs.DevMode)
                     {
-                        Log.Message("[MiliraStory] 里程碑「" + mile.id + "」改为折跃演出入场，"
+                        Log.Message("[RimWalkers] 里程碑「" + mile.id + "」改为折跃演出入场，"
                                   + "演出结束后再弹信。");
                     }
                     return;
@@ -650,16 +650,16 @@ namespace MiliraStory.Story
             if (mile == null) return false;
 
             // LetterDef 必须先在 XML 里加载成功，否则什么都做不了
-            LetterDef letterDef = DefDatabase<LetterDef>.GetNamedSilentFail("MiliraStory_Letter");
+            LetterDef letterDef = DefDatabase<LetterDef>.GetNamedSilentFail("RimWalkers_Letter");
             if (letterDef == null)
             {
-                Log.Error("[MiliraStory] 找不到 LetterDef 'MiliraStory_Letter'，"
-                        + "请检查 Defs/LetterDefs/MiliraStory_Letter.xml 是否被正确加载。");
+                Log.Error("[RimWalkers] 找不到 LetterDef 'RimWalkers_Letter'，"
+                        + "请检查 Defs/LetterDefs/RimWalkers_Letter.xml 是否被正确加载。");
                 return false;
             }
 
             // ★ 关键：LetterMaker 会按照 LetterDef 里的 <letterClass> 反射创建对象。
-            //   我们在 XML 里把 letterClass 写成了 MiliraStory.Story.StoryLetter，
+            //   我们在 XML 里把 letterClass 写成了 RimWalkers.Story.StoryLetter，
             //   所以这里拿到的就是一个 StoryLetter 实例（带「继续 / 推迟」按钮）。
             Letter letter = LetterMaker.MakeLetter(
                 mile.letterTitle,
@@ -668,7 +668,7 @@ namespace MiliraStory.Story
 
             if (letter == null)
             {
-                Log.Error("[MiliraStory] 创建信件失败（LetterMaker 返回 null）。");
+                Log.Error("[RimWalkers] 创建信件失败（LetterMaker 返回 null）。");
                 return false;
             }
 
@@ -682,9 +682,9 @@ namespace MiliraStory.Story
             {
                 // 兜底：XML 里 letterClass 配错时，信件还是弹得出来（只是没有自定义按钮）。
                 // 玩家至少能看到剧情提示，不会以为是 mod 坏了。
-                Log.Warning("[MiliraStory] LetterDef 的 letterClass 不是 StoryLetter，"
-                          + "信件将以默认样式显示。请把 MiliraStory_Letter.xml 里的 "
-                          + "<letterClass>MiliraStory.Story.StoryLetter</letterClass> 改回来。");
+                Log.Warning("[RimWalkers] LetterDef 的 letterClass 不是 StoryLetter，"
+                          + "信件将以默认样式显示。请把 RimWalkers_Letter.xml 里的 "
+                          + "<letterClass>RimWalkers.Story.StoryLetter</letterClass> 改回来。");
             }
 
             // 送进信栈。参数说明：
@@ -802,7 +802,7 @@ namespace MiliraStory.Story
                     // 这个"幽灵 id"永久堵死。
                     MarkMilestoneTriggered(mileId);
                     ClearLetterPending(mileId);
-                    Log.Warning("[MiliraStory] 找不到里程碑定义，只能跳过：" + mileId);
+                    Log.Warning("[RimWalkers] 找不到里程碑定义，只能跳过：" + mileId);
                     continue;
                 }
 
@@ -819,7 +819,7 @@ namespace MiliraStory.Story
                     // 否则剧情会永远卡在这一步。
                     MarkMilestoneTriggered(mileId);
                     ClearLetterPending(mileId);
-                    Log.Warning("[MiliraStory] 信件无法重弹，只能跳过里程碑：" + mileId);
+                    Log.Warning("[RimWalkers] 信件无法重弹，只能跳过里程碑：" + mileId);
                     continue;
                 }
 
@@ -829,12 +829,12 @@ namespace MiliraStory.Story
                 if (times < REPROMPT_NOTIFY_TIMES)
                 {
                     Messages.Message(
-                        "MiliraStory_LetterRecovered".Translate(),
+                        "RimWalkers_LetterRecovered".Translate(),
                         MessageTypeDefOf.NeutralEvent,
                         false);   // false = 这条小提示不写进"历史消息"面板
                 }
 
-                Log.Message("[MiliraStory] 信件被丢弃，已重新放回信栈（第 "
+                Log.Message("[RimWalkers] 信件被丢弃，已重新放回信栈（第 "
                           + (times + 1) + " 次）：" + mileId);
             }
         }
@@ -911,7 +911,7 @@ namespace MiliraStory.Story
                 // 走到这里：这封信"已经演过"，但女主从没出现过 → 判定为被跳过
                 skippedSpawnRecovered = true;
 
-                Log.Warning("[MiliraStory] 检测到里程碑 '" + m.id
+                Log.Warning("[RimWalkers] 检测到里程碑 '" + m.id
                           + "' 被跳过，但女主从未生成，正在补救生成。");
 
                 SpawnHeroineOnce();
@@ -919,7 +919,7 @@ namespace MiliraStory.Story
                 if (heroine != null)
                 {
                     Messages.Message(
-                        "MiliraStory_HeroineRecovered".Translate(),
+                        "RimWalkers_HeroineRecovered".Translate(),
                         MessageTypeDefOf.NeutralEvent,
                         false);
                 }
@@ -1024,7 +1024,7 @@ namespace MiliraStory.Story
                 prologuePlayed = false;
                 if (Prefs.DevMode)
                 {
-                    Log.Message("[MiliraStory] 新开局：准备播放前传 '"
+                    Log.Message("[RimWalkers] 新开局：准备播放前传 '"
                         + data.prologueStart + "'");
                 }
             }
@@ -1034,7 +1034,7 @@ namespace MiliraStory.Story
                 prologuePlayed = true;
                 if (Prefs.DevMode)
                 {
-                    Log.Message("[MiliraStory] 读到旧存档，跳过开局前传。");
+                    Log.Message("[RimWalkers] 读到旧存档，跳过开局前传。");
                 }
             }
         }
@@ -1054,7 +1054,7 @@ namespace MiliraStory.Story
 
             if (Prefs.DevMode)
             {
-                Log.Message("[MiliraStory] 过渡弹窗已关闭，准备折跃演出。");
+                Log.Message("[RimWalkers] 过渡弹窗已关闭，准备折跃演出。");
             }
         }
 
@@ -1138,7 +1138,7 @@ namespace MiliraStory.Story
                 preCutsceneDialogShown = true;    // 老存档 → 不打扰
                 if (Prefs.DevMode)
                 {
-                    Log.Message("[MiliraStory] 读到旧存档，跳过折跃前的过渡弹窗。");
+                    Log.Message("[RimWalkers] 读到旧存档，跳过折跃前的过渡弹窗。");
                 }
             }
         }
@@ -1163,7 +1163,7 @@ namespace MiliraStory.Story
                              : StoryVars.Resolve(data.preCutsceneDialogTitle);
 
                 // 按钮文字：默认「出发」—— 这一步的含义就是"正式上路"。
-                string buttonText = "MiliraStory_SetOff".Translate();
+                string buttonText = "RimWalkers_SetOff".Translate();
 
                 Dialog_MessageBox dialog = new Dialog_MessageBox(
                     body,                       // 正文
@@ -1184,13 +1184,13 @@ namespace MiliraStory.Story
 
                 if (Prefs.DevMode)
                 {
-                    Log.Message("[MiliraStory] 过渡弹窗已弹出。");
+                    Log.Message("[RimWalkers] 过渡弹窗已弹出。");
                 }
             }
             catch (System.Exception e)
             {
                 // 弹不出来也不能卡死：直接当成"已经弹过"，往下走
-                Log.Error("[MiliraStory] 打开过渡弹窗失败，已跳过：" + e);
+                Log.Error("[RimWalkers] 打开过渡弹窗失败，已跳过：" + e);
                 preCutsceneDialogStarted = false;
                 preCutsceneDialogShown = true;
                 preCutsceneDialogFinishedAt = nowSeconds;
@@ -1244,7 +1244,7 @@ namespace MiliraStory.Story
                     prologueFinishedAt = UnityEngine.Time.realtimeSinceStartup;
                     if (Prefs.DevMode)
                     {
-                        Log.Message("[MiliraStory] 开局前传播放完毕，剧情交给里程碑系统。");
+                        Log.Message("[RimWalkers] 开局前传播放完毕，剧情交给里程碑系统。");
                     }
                 };
                 Find.WindowStack.Add(window);
@@ -1252,7 +1252,7 @@ namespace MiliraStory.Story
             catch (System.Exception ex)
             {
                 // 出问题不能让玩家卡死：记日志、跳过前传、继续走正常剧情
-                Log.Error("[MiliraStory] 打开开局前传失败，已跳过：" + ex);
+                Log.Error("[RimWalkers] 打开开局前传失败，已跳过：" + ex);
                 prologuePlayed = true;
                 prologueStarted = false;
                 prologueFinishedAt = UnityEngine.Time.realtimeSinceStartup;
@@ -1385,7 +1385,7 @@ namespace MiliraStory.Story
                 if (!warnedMissingBackstory)
                 {
                     warnedMissingBackstory = true;
-                    Log.Error("[MiliraStory] 找不到背景故事 Def（" + childName + " / " + adultName + "）。"
+                    Log.Error("[RimWalkers] 找不到背景故事 Def（" + childName + " / " + adultName + "）。"
                             + "可能是 BackstoryDef 里没写 <requiresSpawnCategory>false</requiresSpawnCategory>："
                             + "默认值是 true，含义是「必须被某个 FactionDef 的 backstoryCategories 引用才会被收录」，"
                             + "我们的自定义分类没有派系引用，所以背景会被静静丢掉。");
@@ -1418,7 +1418,7 @@ namespace MiliraStory.Story
             }
             catch (System.Exception e)
             {
-                Log.Warning("[MiliraStory] 固定技能兴趣时出错（不影响游戏）：" + e.Message);
+                Log.Warning("[RimWalkers] 固定技能兴趣时出错（不影响游戏）：" + e.Message);
             }
 
             // ★ 2026-11-04 新增：特性也在这里固定（同样必须在 early return 之前）。
@@ -1439,7 +1439,7 @@ namespace MiliraStory.Story
             }
             catch (System.Exception e)
             {
-                Log.Warning("[MiliraStory] 固定特性时出错（不影响游戏）：" + e.Message);
+                Log.Warning("[RimWalkers] 固定特性时出错（不影响游戏）：" + e.Message);
             }
 
             // ★ 2026-11-04 新增：男主的出门装备。
@@ -1460,7 +1460,7 @@ namespace MiliraStory.Story
                 }
                 catch (System.Exception e)
                 {
-                    Log.Warning("[MiliraStory] 给男主穿装备时出错（不影响游戏）：" + e.Message);
+                    Log.Warning("[RimWalkers] 给男主穿装备时出错（不影响游戏）：" + e.Message);
                 }
             }
 
@@ -1485,12 +1485,12 @@ namespace MiliraStory.Story
             catch (System.Exception e)
             {
                 // 这里写全名 System.Exception，因为本文件没有 using System;
-                Log.Warning("[MiliraStory] 按背景补齐技能等级时出错（不影响游戏）：" + e.Message);
+                Log.Warning("[RimWalkers] 按背景补齐技能等级时出错（不影响游戏）：" + e.Message);
             }
 
             if (Prefs.DevMode)
             {
-                Log.Message("[MiliraStory] 已把 " + p.LabelShort + " 的背景故事刷回剧本指定的版本。");
+                Log.Message("[RimWalkers] 已把 " + p.LabelShort + " 的背景故事刷回剧本指定的版本。");
             }
         }
 
@@ -1602,7 +1602,7 @@ namespace MiliraStory.Story
             Pawn existing = GetHeroineCached();
             if (existing != null)
             {
-                Log.Message("[MiliraStory] 女主已存在，跳过重复生成：" + existing.LabelShort);
+                Log.Message("[RimWalkers] 女主已存在，跳过重复生成：" + existing.LabelShort);
                 return;
             }
 
@@ -1637,21 +1637,21 @@ namespace MiliraStory.Story
             Pawn existing = GetHeroineCached();
             if (existing != null)
             {
-                Log.Message("[MiliraStory] 女主已存在，跳过重复生成：" + existing.LabelShort);
+                Log.Message("[RimWalkers] 女主已存在，跳过重复生成：" + existing.LabelShort);
                 return existing;
             }
 
             Map map = Find.AnyPlayerHomeMap;
             if (map == null)
             {
-                Log.Error("[MiliraStory] 没有殖民地地图，无法生成女主");
+                Log.Error("[RimWalkers] 没有殖民地地图，无法生成女主");
                 return null;
             }
 
             Pawn spawned = CharacterSpawner.SpawnHeroine(map, near);
             if (spawned == null)
             {
-                Log.Error("[MiliraStory] 女主生成失败，请检查 PawnKindDef 'TianJiang_Heroine' 是否存在");
+                Log.Error("[RimWalkers] 女主生成失败，请检查 PawnKindDef 'TianJiang_Heroine' 是否存在");
                 return null;
             }
 

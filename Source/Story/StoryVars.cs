@@ -23,7 +23,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Verse;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// 剧情文本的占位符解析器。全部静态方法，无状态。

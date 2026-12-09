@@ -6,7 +6,7 @@ using Verse;
 using RimWorld;
 using UnityEngine;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     // ══════════════════════════════════════════════════════════════════════
     //  【这个文件解决什么问题】
@@ -224,12 +224,12 @@ namespace MiliraStory.Story
             bool ok = TargetMethod() != null;
             if (ok)
             {
-                Log.Message("[MiliraStory] 背景随机补丁已挂上：" + targetDesc);
+                Log.Message("[RimWalkers] 背景随机补丁已挂上：" + targetDesc);
             }
             else
             {
                 // 不算致命错误：还有补丁 C / E 兜底，只是日志里留个记号
-                Log.Warning("[MiliraStory] 没找到 PawnBioAndNameGenerator 的背景填充方法，"
+                Log.Warning("[RimWalkers] 没找到 PawnBioAndNameGenerator 的背景填充方法，"
                           + "补丁 D 未生效（补丁 C / E 仍会兜底）。");
             }
             return ok;
@@ -270,7 +270,7 @@ namespace MiliraStory.Story
             bool ok = TargetMethod() != null;
             if (!ok)
             {
-                Log.Warning("[MiliraStory] 找不到 Pawn_StoryTracker.Childhood 的 setter，"
+                Log.Warning("[RimWalkers] 找不到 Pawn_StoryTracker.Childhood 的 setter，"
                           + "补丁 E 的童年槽失效。");
             }
             return ok;
@@ -295,7 +295,7 @@ namespace MiliraStory.Story
             bool ok = TargetMethod() != null;
             if (!ok)
             {
-                Log.Warning("[MiliraStory] 找不到 Pawn_StoryTracker.Adulthood 的 setter，"
+                Log.Warning("[RimWalkers] 找不到 Pawn_StoryTracker.Adulthood 的 setter，"
                           + "补丁 E 的成年槽失效。");
             }
             return ok;
@@ -360,7 +360,7 @@ namespace MiliraStory.Story
             if (!loggedHit)
             {
                 loggedHit = true;
-                Log.Message("[MiliraStory] 背景拦截生效：把 " + owner.kindDef.defName + " 的 "
+                Log.Message("[RimWalkers] 背景拦截生效：把 " + owner.kindDef.defName + " 的 "
                           + slot + " 从 '" + (value == null ? "null" : value.defName)
                           + "' 改回 '" + wantName + "'。");
             }

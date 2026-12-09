@@ -19,7 +19,7 @@
 //
 //  【看哪里】
 //    C:\Users\<你>\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Logs\Player.log
-//    搜 [MiliraStory][诊断] 就能找到这一段。
+//    搜 [RimWalkers][诊断] 就能找到这一段。
 //
 //  【用完就删】
 //    这是临时排查用的，问题定位之后整个文件可以删掉，不影响任何功能。
@@ -33,7 +33,7 @@ using HarmonyLib;
 using Verse;
 using RimWorld;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     public static class Diag_SocialPanel
     {
@@ -99,7 +99,7 @@ namespace MiliraStory.Story
 
                 if (prefixMethod == null)
                 {
-                    Log.Warning("[MiliraStory][诊断] 找不到追踪前缀方法，跳过。");
+                    Log.Warning("[RimWalkers][诊断] 找不到追踪前缀方法，跳过。");
                     return;
                 }
 
@@ -132,12 +132,12 @@ namespace MiliraStory.Story
                     }
                 }
 
-                Log.Message("[MiliraStory][诊断] 社交面板调用追踪已安装：挂了 "
+                Log.Message("[RimWalkers][诊断] 社交面板调用追踪已安装：挂了 "
                           + patched + " 个方法。打开一次社交面板即可。");
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory][诊断] 安装调用追踪失败：" + e.Message);
+                Log.Warning("[RimWalkers][诊断] 安装调用追踪失败：" + e.Message);
             }
         }
 
@@ -183,12 +183,12 @@ namespace MiliraStory.Story
             try
             {
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("[MiliraStory][诊断] ===== 社交面板实际调用到的方法 =====");
+                sb.AppendLine("[RimWalkers][诊断] ===== 社交面板实际调用到的方法 =====");
                 for (int i = 0; i < traceLog.Count; i++)
                 {
                     sb.AppendLine("  " + traceLog[i]);
                 }
-                sb.AppendLine("[MiliraStory][诊断] ===== 共 " + traceLog.Count + " 个 =====");
+                sb.AppendLine("[RimWalkers][诊断] ===== 共 " + traceLog.Count + " 个 =====");
                 Log.Message(sb.ToString());
             }
             catch
@@ -215,7 +215,7 @@ namespace MiliraStory.Story
             try
             {
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("[MiliraStory][诊断] ===== 社交面板相关类型成员清单 =====");
+                sb.AppendLine("[RimWalkers][诊断] ===== 社交面板相关类型成员清单 =====");
 
                 // ① 社交面板本体：到底哪个函数在决定"这一行画不画"
                 DumpOneType(sb, typeof(SocialCardUtility));
@@ -226,12 +226,12 @@ namespace MiliraStory.Story
                 // ③ 记忆容器：面板可能拿它判断"这人跟我有没有故事"
                 DumpOneType(sb, typeof(MemoryThoughtHandler));
 
-                sb.AppendLine("[MiliraStory][诊断] ===== 清单结束 =====");
+                sb.AppendLine("[RimWalkers][诊断] ===== 清单结束 =====");
                 Log.Message(sb.ToString());
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory][诊断] 列清单时出错：" + e.Message);
+                Log.Warning("[RimWalkers][诊断] 列清单时出错：" + e.Message);
             }
         }
 
@@ -329,7 +329,7 @@ namespace MiliraStory.Story
             try
             {
                 StringBuilder sb = new StringBuilder();
-                sb.AppendLine("[MiliraStory][诊断] ===== 主角↔女主 关系实测值 =====");
+                sb.AppendLine("[RimWalkers][诊断] ===== 主角↔女主 关系实测值 =====");
                 sb.AppendLine("  " + main.LabelShort + " 看 " + heroine.LabelShort);
                 sb.AppendLine("  OpinionOf            = " + main.relations.OpinionOf(heroine));
                 sb.AppendLine("  反向 OpinionOf       = " + heroine.relations.OpinionOf(main));
@@ -349,12 +349,12 @@ namespace MiliraStory.Story
                 sb.AppendLine("  剧情记忆条数（对女主） = " + CountStoryMemory(main, heroine));
 
                 // 顺便把社交面板"当前应该显示的人"打出来，对照截图看差在哪
-                sb.AppendLine("[MiliraStory][诊断] ===== 结束 =====");
+                sb.AppendLine("[RimWalkers][诊断] ===== 结束 =====");
                 Log.Message(sb.ToString());
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory][诊断] 实测关系时出错：" + e.Message);
+                Log.Warning("[RimWalkers][诊断] 实测关系时出错：" + e.Message);
             }
         }
 

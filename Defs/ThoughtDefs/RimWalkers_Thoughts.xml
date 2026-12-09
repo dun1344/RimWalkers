@@ -2,7 +2,7 @@
 <Defs>
 
   <!-- ═══════════════════════════════════════════════════════════════════
-       MiliraStory_Thoughts.xml — 剧情专用好感记忆（2026-11-03 新增）
+       RimWalkers_Thoughts.xml — 剧情专用好感记忆（2026-11-03 新增）
 
        【这是什么】
        一条"社会记忆"（Thought_MemorySocial），小人之间的关系面板里能看到。
@@ -19,13 +19,13 @@
        ═══════════════════════════════════════════════════════════════════ -->
 
   <ThoughtDef>
-    <defName>MiliraStory_StoryOpinion</defName>
+    <defName>RimWalkers_StoryOpinion</defName>
 
     <!-- ★ 关键：指向本 mod 自己写的记忆类。
          换成 Thought_MemorySocial（原版类）也能跑，但那样数值会走
          stages 里的 baseOpinionOffset（固定值），剧情想加多少加不了。
          所以这里必须是我们的类。 -->
-    <thoughtClass>MiliraStory.Story.StoryThought_MemorySocial</thoughtClass>
+    <thoughtClass>RimWalkers.Story.StoryThought_MemorySocial</thoughtClass>
 
     <!-- 记忆最多叠多少条。剧情事件不会特别多，但玩家可能反复触发
          不同节点，给个宽裕值避免被截断。 -->

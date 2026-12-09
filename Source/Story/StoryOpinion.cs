@@ -24,7 +24,7 @@ using System.Collections.Generic;
 using Verse;
 using RimWorld;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// 剧情专用好感记忆 —— 就是"因为剧情发生了这件事，我对你的印象变了"。
@@ -36,7 +36,7 @@ namespace MiliraStory.Story
     ///
     /// 【它会显示在哪】
     ///  小人 → 社交 标签页里，和"闲聊""深谈"那些并排，
-    ///  文案就是 MiliraStory_StoryOpinion 这个 ThoughtDef 的 label。
+    ///  文案就是 RimWalkers_StoryOpinion 这个 ThoughtDef 的 label。
     /// </summary>
     public class StoryThought_MemorySocial : Thought_MemorySocial
     {
@@ -279,7 +279,7 @@ namespace MiliraStory.Story
             {
                 if (Prefs.DevMode)
                 {
-                    Log.Warning("[MiliraStory] 补关系记忆失败：" + e.Message);
+                    Log.Warning("[RimWalkers] 补关系记忆失败：" + e.Message);
                 }
             }
         }
@@ -374,7 +374,7 @@ namespace MiliraStory.Story
         /// 剧本里配置的"剧情好感记忆"叫什么名字。
         ///
         /// 剧本 JSON 顶层可以写 "opinionThoughtDef" 换成别的 Def；
-        /// 不写就用本 mod 自带的 MiliraStory_StoryOpinion。
+        /// 不写就用本 mod 自带的 RimWalkers_StoryOpinion。
         /// 抽成一个方法，是为了让"加好感"和"补 0 值占位记忆"用的是同一个名字，
         /// 将来剧本改了 Def 名，两处一起跟着变，不会对不上。
         /// </summary>
@@ -385,7 +385,7 @@ namespace MiliraStory.Story
             {
                 return data.opinionThoughtDef;
             }
-            return "MiliraStory_StoryOpinion";
+            return "RimWalkers_StoryOpinion";
         }
 
         /// <summary>
@@ -417,7 +417,7 @@ namespace MiliraStory.Story
                     // 只在 DevMode 刷日志，避免正常游戏里刷屏
                     if (Prefs.DevMode)
                     {
-                        Log.Warning("[MiliraStory] 找不到好感记忆 ThoughtDef '" + defName
+                        Log.Warning("[RimWalkers] 找不到好感记忆 ThoughtDef '" + defName
                                   + "'，这一笔好感没有加。");
                     }
                     return;
@@ -443,7 +443,7 @@ namespace MiliraStory.Story
                     // 那数值就由那个 Def 自己决定，我们只能"触发一下"。
                     if (Prefs.DevMode)
                     {
-                        Log.Warning("[MiliraStory] 好感记忆 '" + defName
+                        Log.Warning("[RimWalkers] 好感记忆 '" + defName
                                   + "' 不是 StoryThought_MemorySocial，数值 " + amount + " 无法写入。");
                     }
                 }
@@ -455,13 +455,13 @@ namespace MiliraStory.Story
                 // 数值为 0 的占位记忆是给面板看的，不值得刷屏，所以不打这条日志
                 if (Prefs.DevMode && !(allowZero && amount == 0))
                 {
-                    Log.Message("[MiliraStory] 好感事件：" + owner.LabelShort + " → "
+                    Log.Message("[RimWalkers] 好感事件：" + owner.LabelShort + " → "
                               + other.LabelShort + " " + (amount > 0 ? "+" : "") + amount);
                 }
             }
             catch (System.Exception e)
             {
-                Log.Warning("[MiliraStory] 加好感时出错（不影响游戏）：" + e.Message);
+                Log.Warning("[RimWalkers] 加好感时出错（不影响游戏）：" + e.Message);
             }
         }
 
@@ -495,7 +495,7 @@ namespace MiliraStory.Story
             {
                 if (Prefs.DevMode)
                 {
-                    Log.Message("[MiliraStory] 节点 " + node.id + " 的好感事件跳过："
+                    Log.Message("[RimWalkers] 节点 " + node.id + " 的好感事件跳过："
                               + "（" + node.opinionFrom + " / " + node.opinionWith
                               + "）有一方还没登场。");
                 }
@@ -602,7 +602,7 @@ namespace MiliraStory.Story
                 // 出错就当作"没有剧情好感"，绝不让它把游戏搞崩
                 if (Prefs.DevMode)
                 {
-                    Log.Warning("[MiliraStory] 统计剧情好感时出错（按 0 处理）：" + e.Message);
+                    Log.Warning("[RimWalkers] 统计剧情好感时出错（按 0 处理）：" + e.Message);
                 }
                 return 0;
             }

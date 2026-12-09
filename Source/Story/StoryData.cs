@@ -55,7 +55,7 @@ using System.Collections.Generic;
 using Verse;
 using RimWorld;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// 一句对话 / 一个界面。
@@ -459,10 +459,10 @@ namespace MiliraStory.Story
 
         /// <summary>
         /// 剧本专用好感记忆的 defName。
-        /// 默认就是本 mod 自带的 MiliraStory_StoryOpinion；
+        /// 默认就是本 mod 自带的 RimWalkers_StoryOpinion；
         /// 只有当你想让不同剧本用不同图标/文案时才需要改。
         /// </summary>
-        public string opinionThoughtDef = "MiliraStory_StoryOpinion";
+        public string opinionThoughtDef = "RimWalkers_StoryOpinion";
 
         /// <summary>
         /// 剧情好感事件的显示名 —— 会出现在小人的「社交」记忆条目上。
@@ -505,7 +505,7 @@ namespace MiliraStory.Story
             //   autoRomance 默认 true（照常自动告白），剧本要 galgame 式就写 false。
             data.autoRomance = JsonHelper.GetBool(root, "autoRomance", true);
             data.opinionThoughtDef = JsonHelper.GetString(root, "opinionThoughtDef",
-                "MiliraStory_StoryOpinion");
+                "RimWalkers_StoryOpinion");
             data.opinionThoughtLabel = JsonHelper.GetString(root, "opinionThoughtLabel", "");
 
             // ★ strictOpinion（2026-11-04）：是否彻底接管受控对的好感数值。

@@ -6,7 +6,7 @@ using Verse;
 using RimWorld;
 using HarmonyLib;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     // ══════════════════════════════════════════════════════════════════════
     //  【这个文件是干什么的 —— 诊断工具，不参与游戏逻辑】
@@ -24,7 +24,7 @@ namespace MiliraStory.Story
     //         这样能直接看到：按随机之后 kindDef 变了没、背景换成了什么。
     //
     //  怎么找日志：
-    //    游戏日志里搜 [MiliraStory-DIAG] 这个前缀。
+    //    游戏日志里搜 [RimWalkers-DIAG] 这个前缀。
     //
     //  ⚠ 诊断输出只在内容「变化」时打印，不会每帧刷屏。
     //    bug 修完之后想关掉它：把文件顶部 DIAG_ENABLED 改成 false 即可。
@@ -36,7 +36,7 @@ namespace MiliraStory.Story
         /// <summary>改成 false 就完全停止诊断输出（不影响游戏）。</summary>
         public const bool DIAG_ENABLED = true;
 
-        private const string TAG = "[MiliraStory-DIAG] ";
+        private const string TAG = "[RimWalkers-DIAG] ";
 
         /// <summary>上一次打印过的"小人列表指纹"，用来判断内容有没有变。</summary>
         private static string lastFingerprint = "";

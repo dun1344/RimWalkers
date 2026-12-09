@@ -28,7 +28,7 @@ using System.IO;
 using Verse;
 using RimWorld;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// 从磁盘加载剧本 JSON。
@@ -37,7 +37,7 @@ namespace MiliraStory.Story
     public static class StoryLoader
     {
         /// <summary>本 mod 的 packageId，必须与 About/About.xml 里写的一致</summary>
-        public const string PACKAGE_ID = "MiliraStory.Framework";
+        public const string PACKAGE_ID = "RimWalkers.Framework";
 
         /// <summary>主剧本相对于 mod 根目录的路径</summary>
         /// <summary>
@@ -78,7 +78,7 @@ namespace MiliraStory.Story
             string modRoot = GetModRootDir();
             if (string.IsNullOrEmpty(modRoot))
             {
-                Log.Error("[MiliraStory] 找不到本 mod 的根目录。"
+                Log.Error("[RimWalkers] 找不到本 mod 的根目录。"
                         + "这通常意味着 About/About.xml 里的 packageId 写错了，"
                         + "当前找的是 '" + PACKAGE_ID + "'。");
                 return null;
@@ -90,7 +90,7 @@ namespace MiliraStory.Story
 
             if (!File.Exists(fullPath))
             {
-                Log.Error("[MiliraStory] 剧本文件不存在：" + fullPath);
+                Log.Error("[RimWalkers] 剧本文件不存在：" + fullPath);
                 return null;
             }
 
@@ -102,7 +102,7 @@ namespace MiliraStory.Story
             }
             catch (System.Exception ex)
             {
-                Log.Error("[MiliraStory] 读取剧本文件失败：" + ex.Message);
+                Log.Error("[RimWalkers] 读取剧本文件失败：" + ex.Message);
                 return null;
             }
 
@@ -110,7 +110,7 @@ namespace MiliraStory.Story
             object parsed = MiniJson.Parse(json, out error);
             if (parsed == null)
             {
-                Log.Error("[MiliraStory] 剧本 JSON 解析失败：" + error
+                Log.Error("[RimWalkers] 剧本 JSON 解析失败：" + error
                         + "\n文件：" + fullPath);
                 return null;
             }
@@ -118,23 +118,23 @@ namespace MiliraStory.Story
             StoryData data = StoryData.FromJson(JsonHelper.AsDict(parsed));
             if (data == null)
             {
-                Log.Error("[MiliraStory] 剧本 JSON 结构不对（根节点应该是对象 {...}）");
+                Log.Error("[RimWalkers] 剧本 JSON 结构不对（根节点应该是对象 {...}）");
                 return null;
             }
 
             // 基本的完整性检查 —— 出错时给出人能看懂的提示
             if (string.IsNullOrEmpty(data.startNode))
             {
-                Log.Warning("[MiliraStory] 剧本没有写 startNode，剧情将无法开始。");
+                Log.Warning("[RimWalkers] 剧本没有写 startNode，剧情将无法开始。");
             }
             if (data.nodes == null || data.nodes.Count == 0)
             {
-                Log.Warning("[MiliraStory] 剧本里一个节点都没有（nodes 是空的）。");
+                Log.Warning("[RimWalkers] 剧本里一个节点都没有（nodes 是空的）。");
             }
 
             if (Prefs.DevMode)
             {
-                Log.Message("[MiliraStory] 剧本加载成功："
+                Log.Message("[RimWalkers] 剧本加载成功："
                     + data.title + "（" + data.nodes.Count + " 个节点，"
                     + data.milestones.Count + " 个里程碑）");
             }

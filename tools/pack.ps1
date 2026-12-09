@@ -1,6 +1,6 @@
-﻿<#
+﻿﻿﻿<#
 ═══════════════════════════════════════════════════════════════════════
- pack.ps1 — 把 MiliraStory 工程打包给「网页端 GPT」看
+ pack.ps1 — 把 RimWalkers 工程打包给「网页端 GPT」看
 ───────────────────────────────────────────────────────────────────────
  网页端 GPT 读不到你的磁盘，只能靠你手动上传。这个脚本就是负责
  把「该给它看的东西」打成一个 zip，避免你每次都手工拖整个文件夹。
@@ -31,7 +31,7 @@ param(
 
     [string]$Base = 'HEAD',
 
-    [string]$ModPath = 'D:\Steam\steamapps\common\RimWorld\Mods\RimWalker',
+    [string]$ModPath = 'D:\Steam\steamapps\common\RimWorld\Mods\RimWalkers',
 
     [string]$OutDir = 'E:\DSH\_out'
 )
@@ -86,7 +86,7 @@ if ($Mode -eq 'full') {
         }
         # 附带一份说明，让对面的 AI 知道这是什么
         $readme = @"
-MiliraStory — RimWorld 1.7 剧情框架 mod（完整工程快照）
+RimWalkers — RimWorld 1.7 剧情框架 mod（完整工程快照）
 生成时间：$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
 文件数：$added
 

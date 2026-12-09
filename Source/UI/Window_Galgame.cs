@@ -37,9 +37,9 @@ using System.Collections.Generic;
 using Verse;
 using RimWorld;
 using UnityEngine;
-using MiliraStory.Story;
+using RimWalkers.Story;
 
-namespace MiliraStory.UI
+namespace RimWalkers.UI
 {
     /// <summary>
     /// 全屏 galgame 剧情窗口。
@@ -185,9 +185,9 @@ namespace MiliraStory.UI
 
         /// <summary>
         /// 窗口尺寸 = 整个屏幕。
-        /// 注意：这里必须写全名 Verse.UI —— 因为本文件自己就在 MiliraStory.UI
-        /// 命名空间里，直接写 UI 会被解析成 MiliraStory.UI，编译器会报
-        /// "命名空间 MiliraStory.UI 中不存在 screenWidth"。这是很常见的坑。
+        /// 注意：这里必须写全名 Verse.UI —— 因为本文件自己就在 RimWalkers.UI
+        /// 命名空间里，直接写 UI 会被解析成 RimWalkers.UI，编译器会报
+        /// "命名空间 RimWalkers.UI 中不存在 screenWidth"。这是很常见的坑。
         /// </summary>
         public override Vector2 InitialSize
         {
@@ -263,7 +263,7 @@ namespace MiliraStory.UI
             else
             {
                 // 找不到节点 → 记日志，窗口显示一段提示而不是崩掉
-                Log.Warning("[MiliraStory] 找不到剧情节点 '" + currentNodeId + "'");
+                Log.Warning("[RimWalkers] 找不到剧情节点 '" + currentNodeId + "'");
                 node = null;
             }
 
@@ -370,7 +370,7 @@ namespace MiliraStory.UI
                 catch (System.Exception ex)
                 {
                     // 回调里出问题不能影响窗口系统收尾，记日志吞掉
-                    Log.Error("[MiliraStory] galgame 窗口的播完回调出错：" + ex);
+                    Log.Error("[RimWalkers] galgame 窗口的播完回调出错：" + ex);
                 }
             }
         }
@@ -395,7 +395,7 @@ namespace MiliraStory.UI
                 if (bgTex == null && !warnedPaths.Contains("bg:" + node.background))
                 {
                     warnedPaths.Add("bg:" + node.background);
-                    Log.Message("[MiliraStory] 背景图缺失（不影响运行）：" + node.background);
+                    Log.Message("[RimWalkers] 背景图缺失（不影响运行）：" + node.background);
                 }
             }
 
@@ -405,7 +405,7 @@ namespace MiliraStory.UI
                 if (portraitTex == null && !warnedPaths.Contains("pf:" + node.portrait))
                 {
                     warnedPaths.Add("pf:" + node.portrait);
-                    Log.Message("[MiliraStory] 立绘缺失（不影响运行）：" + node.portrait);
+                    Log.Message("[RimWalkers] 立绘缺失（不影响运行）：" + node.portrait);
                 }
             }
         }
@@ -481,7 +481,7 @@ namespace MiliraStory.UI
             Color old = GUI.color;
             GUI.color = new Color(1f, 0.85f, 0.3f);
             Widgets.Label(new Rect(inRect.x + 14f, inRect.y + 10f, 300f, 20f),
-                "[MiliraStory 预览] 只读测试，不写进度/好感 · ESC 退出");
+                "[RimWalkers 预览] 只读测试，不写进度/好感 · ESC 退出");
             GUI.color = old;
             Text.Anchor = TextAnchor.UpperLeft;
         }
@@ -579,7 +579,7 @@ namespace MiliraStory.UI
                     Text.Anchor = TextAnchor.LowerRight;
                     // 注意：.Translate() 返回的是 TaggedString 类型，不能和 string 用三元运算符
                     // 混着写（会报 CS0121 重载歧义），所以这里单独用字符串接住再传。
-                    string hint = "MiliraStory_ClickToContinue".Translate();
+                    string hint = "RimWalkers_ClickToContinue".Translate();
                     Widgets.Label(new Rect(rect.xMax - 260f, rect.yMax - 28f, 240f, 22f), hint);
                     Text.Anchor = TextAnchor.UpperLeft;
                     GUI.color = oldColor;
@@ -687,12 +687,12 @@ namespace MiliraStory.UI
             Text.Font = GameFont.Medium;
             Text.Anchor = TextAnchor.MiddleCenter;
             Widgets.Label(inRect,
-                "MiliraStory_NodeMissing".Translate() + "\n\n" + (currentNodeId ?? "(null)"));
+                "RimWalkers_NodeMissing".Translate() + "\n\n" + (currentNodeId ?? "(null)"));
             Text.Anchor = TextAnchor.UpperLeft;
 
             // 给一个关闭按钮，不然玩家会被困在这里
             Rect btnRect = new Rect(inRect.center.x - 100f, inRect.yMax - 140f, 200f, 40f);
-            if (Widgets.ButtonText(btnRect, "MiliraStory_Close".Translate()))
+            if (Widgets.ButtonText(btnRect, "RimWalkers_Close".Translate()))
             {
                 Close();
             }

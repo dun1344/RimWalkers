@@ -6,7 +6,7 @@ using Verse;
 using RimWorld;
 using UnityEngine;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     // ══════════════════════════════════════════════════════════════════════
     //  【这个文件是干什么的 —— 诊断用的补丁，不改任何游戏行为】
@@ -22,7 +22,7 @@ namespace MiliraStory.Story
     //    与其继续猜，不如一次把三个候选入口都挂上，
     //    让游戏自己告诉我们答案。
     //
-    //  怎么读日志：搜 [MiliraStory-DIAG] 前缀。
+    //  怎么读日志：搜 [RimWalkers-DIAG] 前缀。
     // ══════════════════════════════════════════════════════════════════════
 
     // ── 入口 1：选人界面的绘制方法 ────────────────────────────────────
@@ -40,7 +40,7 @@ namespace MiliraStory.Story
 
             if (m == null)
             {
-                Log.Warning("[MiliraStory-DIAG] 入口1 未挂上：找不到 Page_ConfigureStartingPawns.DoWindowContents(Rect)");
+                Log.Warning("[RimWalkers-DIAG] 入口1 未挂上：找不到 Page_ConfigureStartingPawns.DoWindowContents(Rect)");
             }
             return m;
         }
@@ -68,7 +68,7 @@ namespace MiliraStory.Story
             MethodInfo m = AccessTools.Method(typeof(Window), "WindowOnGUI");
             if (m == null)
             {
-                Log.Warning("[MiliraStory-DIAG] 入口2 未挂上：找不到 Window.WindowOnGUI");
+                Log.Warning("[RimWalkers-DIAG] 入口2 未挂上：找不到 Window.WindowOnGUI");
                 return false;
             }
             return true;
@@ -121,12 +121,12 @@ namespace MiliraStory.Story
 
                     target = m;
                     targetDesc = "StartingPawnUtility." + names[i] + "(" + DescribeParams(shapes[j]) + ")";
-                    Log.Message("[MiliraStory-DIAG] 入口3 已挂上：" + targetDesc);
+                    Log.Message("[RimWalkers-DIAG] 入口3 已挂上：" + targetDesc);
                     return m;
                 }
             }
 
-            Log.Warning("[MiliraStory-DIAG] 入口3 未挂上：StartingPawnUtility 上没有匹配的随机方法（入口1/2 仍在观察）");
+            Log.Warning("[RimWalkers-DIAG] 入口3 未挂上：StartingPawnUtility 上没有匹配的随机方法（入口1/2 仍在观察）");
             return null;
         }
 

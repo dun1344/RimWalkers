@@ -20,7 +20,7 @@
 //  【给接手的人】
 //  · 改按钮文字 → 见 Choices 里的 "继续" / 用原生 deferred
 //  · 改点「继续」后的行为 → 见 OnContinue()
-//  · 这个类的 letterClass 在 Defs/LetterDefs/MiliraStory_Letter.xml 里指定。
+//  · 这个类的 letterClass 在 Defs/LetterDefs/RimWalkers_Letter.xml 里指定。
 //    **改类名必须同步改那个 XML**，否则信件的按钮会消失（退回成默认的"关闭"）。
 // ═══════════════════════════════════════════════════════════════════════
 
@@ -28,7 +28,7 @@ using System.Collections.Generic;
 using Verse;
 using RimWorld;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// 剧情信件。信栈里显示的样子与官方信件完全一致，
@@ -86,7 +86,7 @@ namespace MiliraStory.Story
                 }
 
                 // ── 按钮一：继续 ──
-                DiaOption cont = new DiaOption("MiliraStory_Continue".Translate());
+                DiaOption cont = new DiaOption("RimWalkers_Continue".Translate());
                 cont.action = delegate
                 {
                     OnContinue();
@@ -141,7 +141,7 @@ namespace MiliraStory.Story
             // ②③ 打开带黑屏渐变的 galgame 窗口。
             // 窗口内部自己管渐变：先渐黑（透出下面的游戏画面），
             // 全黑后绘制剧情内容，再渐亮显出 galgame 界面。
-            Find.WindowStack.Add(new MiliraStory.UI.Window_Galgame(storyNodeId));
+            Find.WindowStack.Add(new RimWalkers.UI.Window_Galgame(storyNodeId));
         }
 
         /// <summary>
@@ -165,7 +165,7 @@ namespace MiliraStory.Story
                     break;
 
                 default:
-                    Log.Warning("[MiliraStory] 未知的里程碑动作 '" + actionId
+                    Log.Warning("[RimWalkers] 未知的里程碑动作 '" + actionId
                                 + "'，这一条被跳过。可用动作：spawnHeroine");
                     break;
             }

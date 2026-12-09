@@ -47,7 +47,7 @@ using Verse;
 using RimWorld;
 using UnityEngine;   // Color（发色）在这个命名空间里
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// 女主（米莉拉）生成器。全部是静态方法，没有状态 —— 因此不存在"串档"问题。
@@ -348,7 +348,7 @@ namespace MiliraStory.Story
             if (map == null) map = Find.AnyPlayerHomeMap;
             if (map == null)
             {
-                Log.Error("[MiliraStory] 生成女主失败：找不到玩家地图。");
+                Log.Error("[RimWalkers] 生成女主失败：找不到玩家地图。");
                 return null;
             }
 
@@ -356,7 +356,7 @@ namespace MiliraStory.Story
             PawnKindDef kind = DefDatabase<PawnKindDef>.GetNamedSilentFail(HEROINE_KIND);
             if (kind == null)
             {
-                Log.Error("[MiliraStory] 生成女主失败：找不到 PawnKindDef '" + HEROINE_KIND
+                Log.Error("[RimWalkers] 生成女主失败：找不到 PawnKindDef '" + HEROINE_KIND
                         + "'。请确认 Defs/PawnKindDefs/PawnKind_TianJiang.xml 已加载，"
                         + "且米莉拉（Ancot.MiliraRace）已启用。");
                 return null;
@@ -404,13 +404,13 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Error("[MiliraStory] 生成女主时抛异常：" + e);
+                Log.Error("[RimWalkers] 生成女主时抛异常：" + e);
                 return null;
             }
 
             if (pawn == null)
             {
-                Log.Error("[MiliraStory] 生成女主失败：PawnGenerator 返回 null。");
+                Log.Error("[RimWalkers] 生成女主失败：PawnGenerator 返回 null。");
                 return null;
             }
 
@@ -451,7 +451,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Error("[MiliraStory] 女主出场（Spawn）时抛异常：" + e);
+                Log.Error("[RimWalkers] 女主出场（Spawn）时抛异常：" + e);
                 return null;
             }
 
@@ -515,12 +515,12 @@ namespace MiliraStory.Story
 
             // ── 第 8 步：给个喜讯，让玩家知道人到了 ──
             Messages.Message(
-                "MiliraStory_HeroineArrived".Translate(pawn.LabelShort),
+                "RimWalkers_HeroineArrived".Translate(pawn.LabelShort),
                 new LookTargets(pawn),
                 MessageTypeDefOf.PositiveEvent,
                 false);
 
-            Log.Message("[MiliraStory] 女主已生成并加入殖民地：" + pawn.Name.ToStringFull
+            Log.Message("[RimWalkers] 女主已生成并加入殖民地：" + pawn.Name.ToStringFull
                       + "（" + pawn.GetUniqueLoadID() + "）");
 
             return pawn;
@@ -554,7 +554,7 @@ namespace MiliraStory.Story
             }
             else
             {
-                Log.Warning("[MiliraStory] 找不到头型 '" + HEAD_TYPE_NAME
+                Log.Warning("[RimWalkers] 找不到头型 '" + HEAD_TYPE_NAME
                           + "'，她的脸会保持随机。可能是米莉拉版本变了。");
             }
 
@@ -625,7 +625,7 @@ namespace MiliraStory.Story
                         for (int i = 0; i < addonCount; i++) fresh.Add(0);
                         variantsField.SetValue(alienComp, fresh);
                         variants = fresh;
-                        Log.Message("[MiliraStory] addonVariants 原本为 null，"
+                        Log.Message("[RimWalkers] addonVariants 原本为 null，"
                                   + "已按 bodyAddons 数量(" + addonCount + ")新建。");
                     }
                 }
@@ -665,12 +665,12 @@ namespace MiliraStory.Story
                 }
                 else
                 {
-                    Log.Warning("[MiliraStory] AlienComp.addonVariants 为 null，发型无法固定。");
+                    Log.Warning("[RimWalkers] AlienComp.addonVariants 为 null，发型无法固定。");
                 }
             }
             else
             {
-                Log.Warning("[MiliraStory] 在 AlienComp 上找不到 addonVariants 字段，"
+                Log.Warning("[RimWalkers] 在 AlienComp 上找不到 addonVariants 字段，"
                           + "发型无法固定。可能是 HAR 更新改了字段名。");
             }
 
@@ -698,7 +698,7 @@ namespace MiliraStory.Story
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("[MiliraStory] 调用 RegenerateAddonsForced 失败：" + e.Message);
+                    Log.Warning("[RimWalkers] 调用 RegenerateAddonsForced 失败：" + e.Message);
                 }
             }
 
@@ -730,7 +730,7 @@ namespace MiliraStory.Story
 
             if (f == null)
             {
-                Log.Warning("[MiliraStory] AlienComp 上没有 headVariant 字段，"
+                Log.Warning("[RimWalkers] AlienComp 上没有 headVariant 字段，"
                           + "女主的脸会保持随机。可能是 HAR 更新改了字段名。");
                 return;
             }
@@ -741,7 +741,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 写入 headVariant 失败（不影响运行）：" + e.Message);
+                Log.Warning("[RimWalkers] 写入 headVariant 失败（不影响运行）：" + e.Message);
             }
         }
 
@@ -794,7 +794,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 同步发色通道失败（不影响运行）：" + e.Message);
+                Log.Warning("[RimWalkers] 同步发色通道失败（不影响运行）：" + e.Message);
             }
         }
 
@@ -899,7 +899,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 解析 bodyAddon 下标失败：" + e.Message);
+                Log.Warning("[RimWalkers] 解析 bodyAddon 下标失败：" + e.Message);
             }
 
             return -1;
@@ -982,7 +982,7 @@ namespace MiliraStory.Story
                 ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(entry.defName);
                 if (def == null)
                 {
-                    Log.Warning("[MiliraStory] 找不到装备 '" + entry.defName
+                    Log.Warning("[RimWalkers] 找不到装备 '" + entry.defName
                               + "'（" + entry.note + "），已跳过。"
                               + "可能是原版/米莉拉版本更新改了 defName。");
                     continue;
@@ -1003,7 +1003,7 @@ namespace MiliraStory.Story
                         stuff = DefDatabase<ThingDef>.GetNamedSilentFail(entry.stuffDefName);
                         if (stuff == null)
                         {
-                            Log.Warning("[MiliraStory] 找不到材质 '" + entry.stuffDefName
+                            Log.Warning("[RimWalkers] 找不到材质 '" + entry.stuffDefName
                                       + "'（用于 " + entry.note + "），改用默认材质。");
                         }
                     }
@@ -1033,7 +1033,7 @@ namespace MiliraStory.Story
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("[MiliraStory] 给" + whoLabel + "穿 '" + entry.defName
+                    Log.Warning("[RimWalkers] 给" + whoLabel + "穿 '" + entry.defName
                               + "' 时出错（不影响其他装备）：" + e.Message);
                 }
             }
@@ -1161,7 +1161,7 @@ namespace MiliraStory.Story
         {
             if (pawn == null || pawn.story == null || pawn.story.traits == null)
             {
-                Log.Warning("[MiliraStory] 特性固定被跳过：Pawn 或 Traits 组件为空。");
+                Log.Warning("[RimWalkers] 特性固定被跳过：Pawn 或 Traits 组件为空。");
                 return;
             }
             if (table == null || table.Length == 0) return;
@@ -1202,7 +1202,7 @@ namespace MiliraStory.Story
                 TraitDef def = DefDatabase<TraitDef>.GetNamedSilentFail(entry.defName);
                 if (def == null)
                 {
-                    Log.Warning("[MiliraStory] 找不到特性 '" + entry.defName
+                    Log.Warning("[RimWalkers] 找不到特性 '" + entry.defName
                               + "'（" + entry.displayName + "），已跳过。"
                               + "多半是对应的 DLC 或 HAR 没有启用。");
                     continue;
@@ -1225,7 +1225,7 @@ namespace MiliraStory.Story
                 catch (Exception e)
                 {
                     // 单个特性出错不影响其他特性，更不影响他已经生成出来
-                    Log.Warning("[MiliraStory] 给" + whoLabel + "安装特性 '" + entry.defName
+                    Log.Warning("[RimWalkers] 给" + whoLabel + "安装特性 '" + entry.defName
                               + "'（" + entry.displayName + "）失败：" + e.Message);
                 }
             }
@@ -1237,7 +1237,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 重算特性抑制状态时出错（不影响游戏）：" + e.Message);
+                Log.Warning("[RimWalkers] 重算特性抑制状态时出错（不影响游戏）：" + e.Message);
             }
 
             // ── 第三步：把最终结果写进日志，方便你核对 ──
@@ -1250,7 +1250,7 @@ namespace MiliraStory.Story
                 finalNames.Add(t.LabelCap);
             }
 
-            Log.Message("[MiliraStory] " + whoLabel + "特性已固定：清掉 " + removedCount
+            Log.Message("[RimWalkers] " + whoLabel + "特性已固定：清掉 " + removedCount
                       + " 个、新增 " + addedCount + " 个，当前共 " + traits.allTraits.Count + " 个 → "
                       + string.Join("、", finalNames.ToArray()));
         }
@@ -1472,14 +1472,14 @@ namespace MiliraStory.Story
         {
             if (pawn == null || pawn.skills == null)
             {
-                Log.Warning("[MiliraStory] " + whoLabel + "技能兴趣固定被跳过：Pawn 或 Skills 组件为空。");
+                Log.Warning("[RimWalkers] " + whoLabel + "技能兴趣固定被跳过：Pawn 或 Skills 组件为空。");
                 return;
             }
 
             Pawn_SkillTracker tracker = pawn.skills;
             if (tracker.skills == null)
             {
-                Log.Warning("[MiliraStory] " + whoLabel + "技能兴趣固定被跳过：技能列表为空。");
+                Log.Warning("[RimWalkers] " + whoLabel + "技能兴趣固定被跳过：技能列表为空。");
                 return;
             }
 
@@ -1540,7 +1540,7 @@ namespace MiliraStory.Story
                 SkillDef def = DefDatabase<SkillDef>.GetNamedSilentFail(entry.defName);
                 if (def == null)
                 {
-                    Log.Warning("[MiliraStory] 找不到技能 '" + entry.defName
+                    Log.Warning("[RimWalkers] 找不到技能 '" + entry.defName
                               + "'（" + entry.displayName + "），已跳过。"
                               + "多半是 defName 拼错了 —— 注意是英文内部名，不是中文名。");
                     continue;
@@ -1551,7 +1551,7 @@ namespace MiliraStory.Story
                     SkillRecord rec = tracker.GetSkill(def);
                     if (rec == null)
                     {
-                        Log.Warning("[MiliraStory] 技能 '" + entry.defName + "' 没有对应的技能记录，已跳过。");
+                        Log.Warning("[RimWalkers] 技能 '" + entry.defName + "' 没有对应的技能记录，已跳过。");
                         continue;
                     }
 
@@ -1561,7 +1561,7 @@ namespace MiliraStory.Story
                 catch (Exception e)
                 {
                     // 单个技能出错不影响其他技能
-                    Log.Warning("[MiliraStory] 设置技能兴趣 '" + entry.defName
+                    Log.Warning("[RimWalkers] 设置技能兴趣 '" + entry.defName
                               + "'（" + entry.displayName + "）失败：" + e.Message);
                 }
             }
@@ -1582,7 +1582,7 @@ namespace MiliraStory.Story
                     fired.Add(rec.def.LabelCap + "(" + mark + ", Lv" + rec.Level + ")");
                 }
 
-                Log.Message("[MiliraStory] " + whoLabel + "技能兴趣已固定：清掉随机兴趣 "
+                Log.Message("[RimWalkers] " + whoLabel + "技能兴趣已固定：清掉随机兴趣 "
                           + clearedCount + " 个，点火 " + setCount + " 个 → "
                           + (fired.Count > 0 ? string.Join("、", fired.ToArray()) : "（无）"));
             }
@@ -1670,7 +1670,7 @@ namespace MiliraStory.Story
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("[MiliraStory] 补齐技能 '" + (def == null ? "?" : def.defName)
+                    Log.Warning("[RimWalkers] 补齐技能 '" + (def == null ? "?" : def.defName)
                               + "' 的等级失败：" + e.Message);
                 }
             }
@@ -1679,7 +1679,7 @@ namespace MiliraStory.Story
             // 补丁 C 在选人界面每帧都会调到这里，所以这一步的日志必须克制。
             if (fixedList.Count > 0)
             {
-                Log.Message("[MiliraStory] 已按背景补齐 " + pawn.LabelShort + " 的技能等级 → "
+                Log.Message("[RimWalkers] 已按背景补齐 " + pawn.LabelShort + " 的技能等级 → "
                           + string.Join("、", fixedList.ToArray()));
             }
         }
@@ -1834,7 +1834,7 @@ namespace MiliraStory.Story
             HediffDef mechlinkDef = DefDatabase<HediffDef>.GetNamedSilentFail("MechlinkImplant");
             if (mechlinkDef == null)
             {
-                Log.Warning("[MiliraStory] 找不到 HediffDef 'MechlinkImplant'（需要 BioTech），"
+                Log.Warning("[RimWalkers] 找不到 HediffDef 'MechlinkImplant'（需要 BioTech），"
                           + "机控中枢这一步已跳过。");
                 return;
             }
@@ -1851,7 +1851,7 @@ namespace MiliraStory.Story
             BodyPartRecord brain = FindFirstPart(pawn, "Brain");
             if (brain == null)
             {
-                Log.Warning("[MiliraStory] 找不到脑部（Brain）部件，机控中枢无法安装。");
+                Log.Warning("[RimWalkers] 找不到脑部（Brain）部件，机控中枢无法安装。");
                 return;
             }
 
@@ -1862,11 +1862,11 @@ namespace MiliraStory.Story
             {
                 Hediff mechlink = HediffMaker.MakeHediff(mechlinkDef, pawn, brain);
                 pawn.health.AddHediff(mechlink, brain);
-                Log.Message("[MiliraStory] 机控中枢已装入脑部：" + pawn.LabelShort);
+                Log.Message("[RimWalkers] 机控中枢已装入脑部：" + pawn.LabelShort);
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 安装机控中枢失败（不影响剧情）：" + e.Message);
+                Log.Warning("[RimWalkers] 安装机控中枢失败（不影响剧情）：" + e.Message);
             }
         }
 
@@ -1938,7 +1938,7 @@ namespace MiliraStory.Story
             HediffDef cutDef = GetCutDef();
             if (cutDef == null)
             {
-                Log.Warning("[MiliraStory] 找不到 HediffDef 'Cut'，无法添加割伤。");
+                Log.Warning("[RimWalkers] 找不到 HediffDef 'Cut'，无法添加割伤。");
                 return null;
             }
 
@@ -1951,7 +1951,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 在 " + part.def.defName + " 上添加割伤失败："
+                Log.Warning("[RimWalkers] 在 " + part.def.defName + " 上添加割伤失败："
                           + e.Message);
                 return null;
             }
@@ -2014,7 +2014,7 @@ namespace MiliraStory.Story
 
             if (legs.Count == 0)
             {
-                Log.Warning("[MiliraStory] 找不到任何腿部相关部件（Leg/Femur/Tibia/Foot），"
+                Log.Warning("[RimWalkers] 找不到任何腿部相关部件（Leg/Femur/Tibia/Foot），"
                           + "无法制造倒地的腿伤。");
                 return;
             }
@@ -2080,12 +2080,12 @@ namespace MiliraStory.Story
 
             // ── 收尾：把最终结果写进日志，方便以后调数值 ──
             float moving = pawn.health.capacities.GetLevel(PawnCapacityDefOf.Moving);
-            Log.Message("[MiliraStory] 倒地伤口完成：Moving = " + moving.ToString("0.00")
+            Log.Message("[RimWalkers] 倒地伤口完成：Moving = " + moving.ToString("0.00")
                       + "（目标 < " + DOWNED_MOVING_TARGET.ToString("0.00") + "）");
 
             if (moving >= DOWNED_MOVING_TARGET)
             {
-                Log.Warning("[MiliraStory] 双腿加到安全上限仍没能把 Moving 压到倒地线以下"
+                Log.Warning("[RimWalkers] 双腿加到安全上限仍没能把 Moving 压到倒地线以下"
                           + "（当前 " + moving.ToString("0.00") + "）。"
                           + "她可能不会立刻倒地 —— 但不影响剧情继续推进。");
             }

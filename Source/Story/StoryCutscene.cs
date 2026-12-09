@@ -4,7 +4,7 @@ using Verse;
 using Verse.Sound;
 using RimWorld;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// ═══════════════════════════════════════════════════════════════
@@ -199,7 +199,7 @@ namespace MiliraStory.Story
             if (!TryFindOpenCell(m, Find.CameraDriver.MapPosition, out stage))
             {
                 // 找不到空地（比如整个地图都被建筑盖满了）→ 不演，退回弹信
-                Log.Message("[MiliraStory] 折跃演出：附近找不到合适的空地，跳过演出直接弹信。");
+                Log.Message("[RimWalkers] 折跃演出：附近找不到合适的空地，跳过演出直接弹信。");
                 return false;
             }
 
@@ -226,14 +226,14 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 折跃演出：设置镜头缩放失败（不影响演出）：" + e.Message);
+                Log.Warning("[RimWalkers] 折跃演出：设置镜头缩放失败（不影响演出）：" + e.Message);
             }
 
             EnterPhase(Phase.Pan);
 
             if (Prefs.DevMode)
             {
-                Log.Message("[MiliraStory] 折跃演出开始：镜头 "
+                Log.Message("[RimWalkers] 折跃演出开始：镜头 "
                     + camStart + " → " + camTarget
                     + "（里程碑 " + (milestone != null ? milestone.id : "?") + "）");
             }
@@ -362,7 +362,7 @@ namespace MiliraStory.Story
 
             if (Prefs.DevMode)
             {
-                Log.Message("[MiliraStory] 折跃演出被中止（环境变化）。");
+                Log.Message("[RimWalkers] 折跃演出被中止（环境变化）。");
             }
 
             phase = Phase.Idle;
@@ -424,7 +424,7 @@ namespace MiliraStory.Story
                 }
                 catch (Exception e)
                 {
-                    Log.Error("[MiliraStory] 折跃演出结束时执行回调（弹信）抛异常：" + e);
+                    Log.Error("[RimWalkers] 折跃演出结束时执行回调（弹信）抛异常：" + e);
                 }
             }
         }
@@ -453,7 +453,7 @@ namespace MiliraStory.Story
                 StoryProgress progress = Current.Game.GetComponent<StoryProgress>();
                 if (progress == null)
                 {
-                    Log.Warning("[MiliraStory] 折跃演出：找不到 StoryProgress 组件，"
+                    Log.Warning("[RimWalkers] 折跃演出：找不到 StoryProgress 组件，"
                               + "改为直接生成（{女主} 占位符可能会退化成「她」）。");
                     spawnedHeroine = CharacterSpawner.SpawnHeroine(map, stageCell);
                 }
@@ -464,13 +464,13 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Error("[MiliraStory] 折跃演出：生成女主时抛异常：" + e);
+                Log.Error("[RimWalkers] 折跃演出：生成女主时抛异常：" + e);
                 spawnedHeroine = null;
             }
 
             if (spawnedHeroine == null)
             {
-                Log.Warning("[MiliraStory] 折跃演出：女主没能在舞台上生成，"
+                Log.Warning("[RimWalkers] 折跃演出：女主没能在舞台上生成，"
                           + "稍后点「继续」时会再尝试一次。");
             }
         }
@@ -516,7 +516,7 @@ namespace MiliraStory.Story
 
             if (Prefs.DevMode)
             {
-                Log.Message("[MiliraStory] 折跃演出：到达爆点，开始撒特效 / 震屏 / 播音效"
+                Log.Message("[RimWalkers] 折跃演出：到达爆点，开始撒特效 / 震屏 / 播音效"
                           + "（舞台格 " + stageCell + "）");
             }
 
@@ -528,7 +528,7 @@ namespace MiliraStory.Story
                 {
                     if (Prefs.DevMode)
                     {
-                        Log.Message("[MiliraStory] 折跃演出：找不到 FleckDef '"
+                        Log.Message("[RimWalkers] 折跃演出：找不到 FleckDef '"
                                   + ARRIVAL_FLECK_DEFS[i] + "'，跳过这一个特效。");
                     }
                     continue;
@@ -555,7 +555,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 折跃演出：震屏失败（不影响演出）：" + e.Message);
+                Log.Warning("[RimWalkers] 折跃演出：震屏失败（不影响演出）：" + e.Message);
             }
 
             // ── 音效 ──
@@ -571,7 +571,7 @@ namespace MiliraStory.Story
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("[MiliraStory] 折跃演出：播放音效失败：：" + e.Message);
+                    Log.Warning("[RimWalkers] 折跃演出：播放音效失败：：" + e.Message);
                 }
             }
         }

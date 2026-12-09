@@ -12,7 +12,7 @@ StartingPawnUtility.RandomizeInPlace(Pawn) 返回了一个全新的 Colonist。
 bug 已于 2026-11-02 修好（见 Source/Story/Patch_FixRandomize.cs），
 这两个文件也就没用了，而且：
 
-  · 它们会在选人界面往日志里写 [MiliraStory-DIAG] 内容，白白刷屏
+  · 它们会在选人界面往日志里写 [RimWalkers-DIAG] 内容，白白刷屏
   · 它们挂的 Harmony 补丁每次都执行一遍，纯浪费性能
 
 所以把它们从 Source/ 移到这里。csc 编译只收 Source/ 下的 .cs，
@@ -25,7 +25,7 @@ bug 已于 2026-11-02 修好（见 Source/Story/Patch_FixRandomize.cs），
     bash /e/DSH WorkShop/_tools/build_milira.sh
 
 然后把 DiagDump.cs 里的 DIAG_ENABLED 确认是 true，
-进游戏操作一遍，日志里搜 [MiliraStory-DIAG]。
+进游戏操作一遍，日志里搜 [RimWalkers-DIAG]。
 查完记得再挪出来。
 
 【日志位置】

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ModMetaData>
   <!-- ═══════════════════════════════════════════════════════════════
-       Milira Story — 米莉拉剧情框架
+       边缘行迹 RimWalkers — 米莉拉种族剧情框架
        ───────────────────────────────────────────────────────────────
        这不是一个"讲完一个故事"的 mod，而是一个「剧本解释器」：
        mod 本身不含剧情，剧情全部写在
@@ -12,9 +12,9 @@
        Story/README.txt
        ═══════════════════════════════════════════════════════════════ -->
 
-  <packageId>MiliraStory.Framework</packageId>
-  <name>Milira Story 剧情框架</name>
-  <author>MiliraStory</author>
+  <packageId>RimWalkers.Framework</packageId>
+  <name>边缘行迹 RimWalkers</name>
+  <author>RimWalkers</author>
   <description>为米莉拉（Milira）种族提供的 galgame 式固定剧情框架。
 
 本 mod 只提供「骨架」：一条从开局走到底的剧情线，在达成里程碑时弹出原生画风的信件，点「继续」后暂停游戏并以黑屏渐变切入 galgame 界面。

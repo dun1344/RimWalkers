@@ -32,7 +32,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// 极简 JSON 解析器。用法：

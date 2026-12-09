@@ -6,7 +6,7 @@ using Verse;
 using RimWorld;
 using UnityEngine;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     // ══════════════════════════════════════════════════════════════════════
     //  【这个文件解决什么问题 —— 选人界面按「随机」会把男主整个换掉】
@@ -72,7 +72,7 @@ namespace MiliraStory.Story
 
             if (m == null)
             {
-                Log.Warning("[MiliraStory] 找不到 StartingPawnUtility.RandomizeInPlace(Pawn)，"
+                Log.Warning("[RimWalkers] 找不到 StartingPawnUtility.RandomizeInPlace(Pawn)，"
                           + "「随机」按钮的身份保护可能未生效。");
             }
             return m;
@@ -119,7 +119,7 @@ namespace MiliraStory.Story
 
             if (m == null)
             {
-                Log.Warning("[MiliraStory] 找不到 StartingPawnUtility.RegenerateStartingPawnInPlace(Int32)。");
+                Log.Warning("[RimWalkers] 找不到 StartingPawnUtility.RegenerateStartingPawnInPlace(Int32)。");
             }
             return m;
         }
@@ -161,7 +161,7 @@ namespace MiliraStory.Story
 
             if (m == null)
             {
-                Log.Warning("[MiliraStory] 找不到 StartingPawnUtility.RandomizePawn(Int32)。");
+                Log.Warning("[RimWalkers] 找不到 StartingPawnUtility.RandomizePawn(Int32)。");
             }
             return m;
         }
@@ -232,7 +232,7 @@ namespace MiliraStory.Story
             PawnKindDef targetKind = DefDatabase<PawnKindDef>.GetNamedSilentFail(HERO_KIND);
             if (targetKind == null)
             {
-                Log.Warning("[MiliraStory] 找不到 PawnKindDef 'TianJiang_Hero'，随机保护无从下手。");
+                Log.Warning("[RimWalkers] 找不到 PawnKindDef 'TianJiang_Hero'，随机保护无从下手。");
                 return;
             }
 
@@ -295,7 +295,7 @@ namespace MiliraStory.Story
             if (!loggedOnce)
             {
                 loggedOnce = true;
-                Log.Message("[MiliraStory] 「随机」身份保护已生效：把 " + wasKind
+                Log.Message("[RimWalkers] 「随机」身份保护已生效：把 " + wasKind
                           + " 改回了 " + HERO_KIND + "（背景 / 年龄 / 性别 / 体型一并钉死）。"
                           + "随机现在只会重掷长相与技能。");
             }
@@ -313,7 +313,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 随机后修正「" + what + "」失败（已跳过，不影响开局）：" + e.Message);
+                Log.Warning("[RimWalkers] 随机后修正「" + what + "」失败（已跳过，不影响开局）：" + e.Message);
             }
         }
 

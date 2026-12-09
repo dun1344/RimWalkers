@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <!--
   ═══════════════════════════════════════════════════════════════════════
-   MiliraStory_Letter.xml — 剧情信封的外观定义
+   RimWalkers_Letter.xml — 剧情信封的外观定义
   ═══════════════════════════════════════════════════════════════════════
    【这个文件是干什么的】
    定义"剧情信封"长什么样。用户明确要求「信封画风不变」，
@@ -32,10 +32,10 @@
     用 ParentName 继承它 = 外观与官方带选项信件完全一致。
   -->
   <LetterDef ParentName="CustomChoiceLetterBase">
-    <defName>MiliraStory_Letter</defName>
+    <defName>RimWalkers_Letter</defName>
 
     <!-- 剧情信封用的自定义信件类（提供「继续 / 推迟」两个按钮） -->
-    <letterClass>MiliraStory.Story.StoryLetter</letterClass>
+    <letterClass>RimWalkers.Story.StoryLetter</letterClass>
 
     <!-- 信封图标颜色：改动这里会改变右侧信栈里图标的颜色 -->
     <color>(95, 151, 191)</color>

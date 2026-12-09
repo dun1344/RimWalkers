@@ -29,7 +29,7 @@ using HarmonyLib;
 using RimWorld;
 using Verse;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// 补丁 ①：控制"自动告白"是否会发生。
@@ -143,7 +143,7 @@ namespace MiliraStory.Story
             {
                 // 判断出错时"放行"是最安全的：最坏结果只是好感照原版涨，
                 // 而不是让游戏在每次获得记忆时都报错。
-                Log.Warning("[MiliraStory] 社交记忆判断出错（已放行）：" + e.Message);
+                Log.Warning("[RimWalkers] 社交记忆判断出错（已放行）：" + e.Message);
             }
 
             return true;
@@ -192,7 +192,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 社交记忆判断出错（已放行）：" + e.Message);
+                Log.Warning("[RimWalkers] 社交记忆判断出错（已放行）：" + e.Message);
             }
 
             return true;
@@ -295,13 +295,13 @@ namespace MiliraStory.Story
                     if (Prefs.DevMode)
                     {
                         Log.Message(cachedOwnerField != null
-                            ? "[MiliraStory] 好感接管：已定位 owner 字段 " + cachedOwnerField.Name
-                            : "[MiliraStory] 好感接管：没找到 owner 字段，本补丁将不生效。");
+                            ? "[RimWalkers] 好感接管：已定位 owner 字段 " + cachedOwnerField.Name
+                            : "[RimWalkers] 好感接管：没找到 owner 字段，本补丁将不生效。");
                     }
                 }
                 catch (Exception e)
                 {
-                    Log.Warning("[MiliraStory] 查找 tracker.owner 失败（好感接管不生效）：" + e.Message);
+                    Log.Warning("[RimWalkers] 查找 tracker.owner 失败（好感接管不生效）：" + e.Message);
                     cachedOwnerField = null;
                 }
             }
@@ -345,7 +345,7 @@ namespace MiliraStory.Story
             catch (Exception e)
             {
                 // 出错就放行原版逻辑，绝不影响游戏
-                Log.Warning("[MiliraStory] 好感接管出错（已放行原版）：" + e.Message);
+                Log.Warning("[RimWalkers] 好感接管出错（已放行原版）：" + e.Message);
                 return true;
             }
         }
@@ -439,7 +439,7 @@ namespace MiliraStory.Story
             catch (Exception e)
             {
                 // 出错就保留原结果，社交面板顶多少显示一行，绝不影响游戏
-                Log.Warning("[MiliraStory] 社交面板补人出错（已保留原结果）：" + e.Message);
+                Log.Warning("[RimWalkers] 社交面板补人出错（已保留原结果）：" + e.Message);
             }
         }
     }
@@ -509,7 +509,7 @@ namespace MiliraStory.Story
             catch (Exception e)
             {
                 // 出错就当没这个补丁，绝不影响游戏
-                Log.Warning("[MiliraStory] 社交面板显示判断出错（已按原版处理）：" + e.Message);
+                Log.Warning("[RimWalkers] 社交面板显示判断出错（已按原版处理）：" + e.Message);
             }
         }
     }
@@ -577,7 +577,7 @@ namespace MiliraStory.Story
             }
             catch (Exception e)
             {
-                Log.Warning("[MiliraStory] 社交面板名单补人出错（已保留原结果）：" + e.Message);
+                Log.Warning("[RimWalkers] 社交面板名单补人出错（已保留原结果）：" + e.Message);
             }
         }
     }

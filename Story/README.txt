@@ -146,7 +146,7 @@
   C:\Users\<你的用户名>\AppData\LocalLow\Ludeon Studios\
   RimWorld by Ludeon Studios\Logs\Player.log
 
-用记事本打开，搜 "MiliraStory" 就能看到本 mod 的输出。
+用记事本打开，搜 "RimWalkers" 就能看到本 mod 的输出。
 
 
 ───────────────────────────────────────────────────────────────────────

@@ -2,7 +2,7 @@ using System;
 using HarmonyLib;
 using Verse;
 
-namespace MiliraStory.Story
+namespace RimWalkers.Story
 {
     /// <summary>
     /// Harmony 补丁的启动入口。
@@ -26,7 +26,7 @@ namespace MiliraStory.Story
     public static class StoryHarmony
     {
         /// <summary>Harmony 实例的唯一标识。约定用 mod 的 packageId，避免和别的 mod 撞车。</summary>
-        public const string HARMONY_ID = "MiliraStory.Framework";
+        public const string HARMONY_ID = "RimWalkers.Framework";
 
         /// <summary>
         /// 启动时创建的那个 Harmony 实例。
@@ -50,15 +50,15 @@ namespace MiliraStory.Story
                 harmonyInstance = harmony;
 
                 // 2. 扫描我们这个程序集里所有 [HarmonyPatch] 类，全部应用。
-                //    typeof(StoryHarmony).Assembly 就是 MiliraStory.dll 本身。
+                //    typeof(StoryHarmony).Assembly 就是 RimWalkers.dll 本身。
                 harmony.PatchAll(typeof(StoryHarmony).Assembly);
 
-                Log.Message("[MiliraStory] Harmony 补丁已应用（固定背景保护）。");
+                Log.Message("[RimWalkers] Harmony 补丁已应用（固定背景保护）。");
             }
             catch (Exception e)
             {
                 // 补丁失败不该拖垮游戏，只是"随机按钮可能又改背景了"。
-                Log.Error("[MiliraStory] Harmony 补丁应用失败，选人界面的背景保护将失效：" + e);
+                Log.Error("[RimWalkers] Harmony 补丁应用失败，选人界面的背景保护将失效：" + e);
             }
         }
 
