@@ -15,7 +15,7 @@
          主菜单 → 新殖民地 → 剧本列表 → 找「天降之物」
 
        ★ 想改开局剧情（galgame 界面里演的那段）
-         不在这个文件里。去改 Story/Story_Milira.json 的 prologueStart 那些节点。
+         不在这个文件里。去改 Story/packs/tianjiang/story.json 的 prologueStart 那些节点。
          这个文件只负责"开局生成谁、带什么东西、怎么落地"。
 
        ★ 想改剧本的名称 / 简介 / 描述（剧本列表里显示的那几行）
@@ -42,7 +42,7 @@
              第一屏弹出的那块黑白文字。
 
              ★ 为什么要删
-               开局剧情现在改由 galgame 界面来演（见 Story_Milira.json
+               开局剧情现在改由 galgame 界面来演（见 Story/packs/tianjiang/story.json
                里的 prologueStart，以及 StoryProgress.TryPlayPrologue）。
                原生对话框是 RimWorld 自己弹的，一定抢在 galgame 界面之前，
                玩家会先看一屏黑底白字、点掉之后才轮到 galgame。

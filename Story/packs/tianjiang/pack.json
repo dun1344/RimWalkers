@@ -1,0 +1,20 @@
+{
+  "_note_1": "═══════════════════════════════════════════════════════════════",
+  "_note_2": "剧本包元数据。这个文件夹就是「天降之物」这一部剧本。",
+  "_note_3": "想加新剧本：复制整个文件夹，改这里的 id 和 name，再改 story.json 的内容。",
+  "_note_4": "★ id 一旦发布就不能改 —— 存档里存的是它。改了老存档就找不到剧本了。",
+  "_note_5": "★ scenarioDefName 必须和 Defs/Scenarios/ 里那个 ScenarioDef 的 defName 一致。",
+  "_note_6": "  玩家在「新殖民地 → 选择剧本」里选的就是它，游戏靠这个对应关系判断该演哪部剧本。",
+  "_note_7": "═══════════════════════════════════════════════════════════════",
+
+  "id": "tianjiang",
+  "name": "天降之物",
+  "subtitle": "一个人与米莉拉，在这颗边缘星球上共同冒险的故事。",
+  "description": "20年前，年幼的你被一位“天空精灵”救下，二十年后，当你与曾经的救命恩人再次相遇之时……你会怎样对她呢？",
+  "scenarioDefName": "TianJiang",
+  "story": "story.json",
+  "requiredMods": ["Ancot.MiliraRace"],
+  "requiredRaces": ["Milira_Race"],
+  "author": "dun1344",
+  "version": "0.1.0"
+}

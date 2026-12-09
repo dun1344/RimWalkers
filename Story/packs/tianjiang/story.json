@@ -1,0 +1,989 @@
+{
+  "_note_1": "═══════════════════════════════════════════════════════════════",
+  "_note_2": "剧本：天降之物",
+  "_note_3": "改这里就能改剧情，不用重新编译 dll。改完重启游戏（或读档）生效。",
+  "_note_4": "以 _note 开头的字段会被解析器忽略，纯粹是给人看的说明。",
+  "_note_5": "文本里可以写 {主角} 和 {女主}，游戏里会自动换成他们的真名。",
+  "_note_6": "═══════════════════════════════════════════════════════════════",
+  "id": "tianjiang",
+  "title": "天降之物",
+  "raceDefName": "Milira_Race",
+  "startNode": "meet_1",
+  "prologueStart": "pro_01",
+  "_note_precut_1": "───────────────────────────────────────────────────────────",
+  "_note_precut_2": "折跃演出之前的过渡弹窗（2026-11-04 新增）",
+  "_note_precut_3": "开局流程：前传 galgame → 这个弹窗 → 女主折跃入场 → 信封",
+  "_note_precut_4": "preCutsceneDialog 留空 = 不弹这一步，前传演完直接进入折跃演出。",
+  "_note_precut_5": "正文里可以写 {主角}/{女主}，会换成真名。",
+  "_note_precut_6": "───────────────────────────────────────────────────────────",
+  "preCutsceneDialog": "距离你离开小镇已经十年了。你早已习惯野外的生活，虽然对于遇到她这件事还是毫无进展，但你没有气馁的理由，休息了一夜后，你打算再次启程……",
+  "preCutsceneDialogTitle": "",
+  "_note_opinion_1": "───────────────────────────────────────────────────────────",
+  "_note_opinion_2": "好感度设定（2026-11-03 新增）",
+  "_note_opinion_3": "autoRomance: false = 关闭原版「自动告白」。好感再高也不会自己跑来告白，",
+  "_note_opinion_4": "              想让他们在一起必须靠剧情/手动操作。删掉这行或写 true 就是原版行为。",
+  "_note_opinion_5": "socialPairs: 声明「谁的好感由剧情管」。列在这里的每一对，",
+  "_note_opinion_6": "              日常闲聊/深谈统统不加好感，只有剧情节点写了 opinion 才加。",
+  "_note_opinion_7": "              不在表里的其他人（比如殖民者之间）完全不受影响，照原版涨好感。",
+  "_note_opinion_8": "节点里的 opinion: 播到那一句时给双方各加多少好感。不写就是 0。",
+  "_note_opinion_9": "              参考值：原版闲聊 +0.66、深谈 +15。所以剧情加成建议 5~20 起步。",
+  "_note_opinion_10": "───────────────────────────────────────────────────────────",
+  "autoRomance": false,
+  "socialPairs": [
+    {
+      "a": "main",
+      "b": "heroine"
+    }
+  ],
+  "opinionThoughtDef": "RimWalkers_StoryOpinion",
+  "_note_strict_1": "strictOpinion: 是否彻底接管 socialPairs 里那些人的好感数值（2026-11-04 新增）。",
+  "_note_strict_2": "               true  = 好感总数只认剧情事件；闲聊、特质冲突、亲属/恋人加成统统不算。",
+  "_note_strict_3": "                       （代价：将来成了恋人也不会因为是恋人而多出好感，只能靠剧情给）",
+  "_note_strict_4": "               false = 只拦新的社交记忆，好感总数仍由原版算法决定。",
+  "_note_strict_5": "               删掉这行默认 true（因为 socialPairs 的意思本来就是好感只由剧情管）。",
+  "strictOpinion": true,
+  "nodes": {
+    "pro_01": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_village",
+      "text": "从小到大，我都听着“天空精灵”的故事入睡……",
+      "next": "pro_02"
+    },
+    "pro_02": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "天羽教会的牧师总是宣扬，那些高居云端的眷顾者是神明派来的使者。",
+      "next": "pro_03"
+    },
+    "pro_03": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "可问题是——上一代人里，根本谁也没见过她们的影子。既然连亲眼目睹过的人都没有，又要怎么让大家相信，那些高傲的生物真的存在？",
+      "next": "pro_04"
+    },
+    "pro_04": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "久而久之，大伙儿也就把这当成了教会用来收割信仰的虚幻童话，平日里谁也不会去关心真假。",
+      "next": "pro_05"
+    },
+    "pro_05": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "——直到今天。",
+      "next": "pro_06"
+    },
+    "pro_06": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_village",
+      "text": "我真的见过！就在刚才……！和书上写得一模一样，纯白的羽翼，还有那轮闪烁着微光的光环！我没有撒谎！",
+      "next": "pro_07"
+    },
+    "pro_07": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "我面红耳赤地向村民们辩解着。",
+      "next": "pro_08"
+    },
+    "pro_08": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "然而，周围人听了，看我的眼神却逐渐变得古怪而警惕。",
+      "next": "pro_09"
+    },
+    "pro_09": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "他们见多了天羽教会那些套路化的说辞，只觉得我是在外面沾染了什么不干净的思想。那眼神仿佛在说，如果我再多嚷嚷一句，就会被当作异端或者狂热信徒，直接轰出这个生养我的小镇……",
+      "next": "pro_10"
+    },
+    "pro_10": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_village",
+      "text": "……可我真的见过。",
+      "next": "pro_11"
+    },
+    "pro_11": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "几个小时前，我独自跑到野外散心，偏偏运气差到了极点，撞上了一头饿红了眼的成年公座狼。",
+      "next": "pro_12"
+    },
+    "pro_12": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "它咆哮着张开血盆大口朝我扑来。我吓得大脑一片空白，转头拼命狂奔，耳边只剩下那越来越近的粗重喘息声。",
+      "next": "pro_13"
+    },
+    "pro_13": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "视线开始发黑。",
+      "next": "pro_14"
+    },
+    "pro_14": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "——难道我今天就要变成这畜生的盘中餐了吗？",
+      "next": "pro_15"
+    },
+    "pro_15": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "嗡——轰！",
+      "next": "pro_16"
+    },
+    "pro_16": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "没有预想中的撕咬，耳边反而响起了一声爆鸣。",
+      "next": "pro_17"
+    },
+    "pro_17": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "炽热的气浪将我掀翻在地。我惊魂未定地回过头，视线里只剩下那头座狼在某种高能热束下化为焦炭的残骸——那绝不是普通的火焰，空气中还弥漫着淡淡的黄光。",
+      "next": "pro_18"
+    },
+    "pro_18": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "这、这是……？",
+      "next": "pro_19"
+    },
+    "pro_19": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "我呆呆地抬起头。",
+      "next": "pro_20"
+    },
+    "pro_20": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "portrait": "Story/heroine_sailin",
+      "text": "在硝烟弥漫的天空中，一位宛如神迹般美丽的小姐，正收回某种奇异的装置，凌空悬浮而下。",
+      "next": "pro_21"
+    },
+    "pro_21": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "portrait": "Story/heroine_sailin",
+      "text": "那头标志性的紫罗兰色长发，以及脑后流转着冷冽微光的光环——就像书上描绘的天使，却又透着一股生人勿近的冰冷质感。",
+      "next": "pro_22"
+    },
+    "pro_22": {
+      "speaker": "？？？",
+      "background": "Story/bg_tianjiang_wild",
+      "portrait": "Story/heroine_sailin",
+      "text": "真倒霉……刚溜出来透个风就碰上这种麻烦事。",
+      "next": "pro_23"
+    },
+    "pro_23": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "portrait": "Story/heroine_sailin",
+      "text": "少女微微蹙着眉，居高临下地看着跌坐在地的我，语气里满是不耐烦与嫌弃。",
+      "next": "pro_24"
+    },
+    "pro_24": {
+      "speaker": "？？？",
+      "background": "Story/bg_tianjiang_wild",
+      "portrait": "Story/heroine_sailin",
+      "text": "喂，你家里的大人呢？卡利多的巡逻队最近一直在清查地表，如果让上面知道我私自跑下来还救了个地表人，绝对会被禁足一个月的……赶紧回家去吧，我可没闲工夫保护你。",
+      "next": "pro_25"
+    },
+    "pro_25": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_wild",
+      "portrait": "Story/heroine_sailin",
+      "text": "那个……姐姐？请问你叫什么名字？",
+      "next": "pro_26"
+    },
+    "pro_26": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_wild",
+      "portrait": "Story/heroine_sailin",
+      "text": "名字？告诉你了你也记不住。我们这辈子大概也只会见这么一面了，短命种。",
+      "next": "pro_27"
+    },
+    "pro_27": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "portrait": "Story/heroine_sailin",
+      "text": "她转过身，背对着我摆了摆手：",
+      "next": "pro_28"
+    },
+    "pro_28": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_wild",
+      "portrait": "Story/heroine_sailin",
+      "text": "现在地表到处都在闹兽灾，天羽教会的耳目也到处都是。除非你活腻了想把自己的短命人生喂给野兽……否则，就趁早滚回你们的窝里去。",
+      "next": "pro_29"
+    },
+    "pro_29": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "我顺从着她的话跑回了家。",
+      "next": "pro_30"
+    },
+    "pro_30": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "刚踏进家门，焦急的村民们便立刻围了上来。",
+      "next": "pro_31"
+    },
+    "pro_31": {
+      "speaker": "村民甲",
+      "background": "Story/bg_tianjiang_village",
+      "text": "你这小子跑哪去了？大家都在到处找你！外面现在有兽潮，你到底是怎么活着回来的？！",
+      "next": "pro_32"
+    },
+    "pro_32": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_village",
+      "text": "是……是被一位天上的精灵救了……",
+      "next": "pro_33"
+    },
+    "pro_33": {
+      "speaker": "村民乙",
+      "background": "Story/bg_tianjiang_village",
+      "text": "哈？你小子被吓傻了吧？教会天天拿那套神话来骗人，你还真当真了？还是说……你偷偷投靠了天羽教会，特地跑回来给我们传教的？",
+      "next": "pro_34"
+    },
+    "pro_34": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "看着我支支吾吾、半天憋不出一句完整话的样子，村民们最终失去了耐心。",
+      "next": "pro_35"
+    },
+    "pro_35": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "“……算了，人安全回来就好。以后别往野外跑了。”",
+      "next": "pro_36"
+    },
+    "pro_36": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_village",
+      "text": "他们丢下这句话，摇着头各自散去。",
+      "next": "pro_37"
+    },
+    "pro_37": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "到了深夜，我躺在床上辗转反侧，满脑子都是白天那惊鸿一瞥的画面。",
+      "next": "pro_38"
+    },
+    "pro_38": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "如果这辈子注定只能见到真正的“天空精灵”一次，那这样平庸、一眼看到头的人生，活着还有什么意义？",
+      "next": "pro_39"
+    },
+    "pro_39": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "那一声冰冷的“短命种”，像一颗火种落在了荒原上。",
+      "next": "pro_40"
+    },
+    "pro_40": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "不知道是为了报答救命的恩情，还是在那惊鸿一瞥中，我的灵魂已经被那个高傲而美丽的身影彻底捕获……总之，从那一晚起，我开始认真思考一个问题：",
+      "next": "pro_41"
+    },
+    "pro_41": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "要怎么做，才能再次见到她？",
+      "next": "pro_42"
+    },
+    "pro_42": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "这一想，就是将近十年。",
+      "next": "pro_43"
+    },
+    "pro_43": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "岁月流转，直到18岁那年，我终于下定决心——抛下一切，离开这个平静却让人窒息的小镇。",
+      "next": "pro_44"
+    },
+    "pro_44": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "如果一辈子缩在地表，连卡利多的影子都找不到，见到她的概率连0%都没有。哪怕用余生去寻找最终可能一无所获……也总好过带着遗憾庸碌一生。",
+      "next": "pro_45"
+    },
+    "pro_45": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "镇口，我翻上马背，最后回头望了一眼送行的村民们。",
+      "next": "pro_46"
+    },
+    "pro_46": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "他们的眼神里交织着不解、困惑与淡淡的同情。",
+      "next": "pro_47"
+    },
+    "pro_47": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "但那些都已经无所谓了。",
+      "next": "pro_48"
+    },
+    "pro_48": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "只要……只要能再见她一面。",
+      "next": "pro_49"
+    },
+    "pro_49": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "为了再次寻回那道从天而降的光芒，我正式踏上了寻找天空之城的旅途。",
+      "next": ""
+    },
+    "meet_1": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "夜里的风忽然停了。\n\n{主角}抬起头的时候，天上正有一道白痕往下掉——安静得不像爆炸，倒像谁把一盏灯失手打翻在了云里。",
+      "next": "meet_2"
+    },
+    "meet_2": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "白光落到殖民地边缘的山坳后面，闷响迟了几秒才传过来，把地上的水洼震出一圈圈涟漪。\n\n然后就没有声音了。",
+      "next": "meet_3"
+    },
+    "meet_3": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wing",
+      "portrait": "Story/heroine_sailin",
+      "text": "山坳里趴着一个人。\n\n她的背上有一对收拢的翼——不是金属做的，而是某种会呼吸的东西，边缘泛着极淡的光。翼膜破了，几根羽骨的断口翻开在夜风里。",
+      "next": "meet_4"
+    },
+    "meet_4": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wing",
+      "portrait": "Story/heroine_sailin",
+      "text": "{主角}走近的时候，她动了一下。\n\n一只手撑着地，抬起头来。那张脸很年轻，也很脏，左颊被擦掉了一整片皮。她看着{主角}，眼睛里先亮了一下，然后迅速暗下去，变成一种防备。",
+      "next": "meet_5"
+    },
+    "meet_5": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_wing",
+      "portrait": "Story/heroine_sailin",
+      "text": "……别过来。\n\n（她的嗓子哑得厉害，说到一半咳了一声，翼尖本能地往下收，像是给自己盖了层被子。）\n\n你是地上的人？还是他们派来的？",
+      "next": "meet_6"
+    },
+    "meet_6": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wing",
+      "portrait": "Story/heroine_sailin",
+      "text": "她身上的东西{主角}都认得——那些装备太完整、太新，不像是从天上摔下来的人该有的样子。\n\n它们在夜色里泛着同一种冷色的光，像是她自己带下来的另一小片天空。",
+      "next": "meet_choice"
+    },
+    "meet_choice": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wing",
+      "portrait": "Story/heroine_sailin",
+      "text": "她在等{主角}回答。\n\n而且，如果{主角}不回答，她好像也撑不了多久了。",
+      "choices": [
+        {
+          "text": "「地上的人。这里是我的地方。」",
+          "next": "route_ground"
+        },
+        {
+          "text": "「你伤得很重。先别说话。」",
+          "next": "route_care"
+        }
+      ]
+    },
+    "route_ground": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_wing",
+      "portrait": "Story/heroine_sailin",
+      "text": "……你的地方。\n\n她重复了一遍，语气很奇怪，分辨不出是失望还是松了口气。\n\n好。那我就没有踩到谁的地盘——我只是掉在了上面。",
+      "next": "route_ground_2"
+    },
+    "route_ground_2": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wing",
+      "portrait": "Story/heroine_sailin",
+      "text": "她说完这句话，撑地的那只手放开，整个人朝旁边倒了过去。翅膀砸在地上，扬起一点土。",
+      "next": "act1_01"
+    },
+    "route_care": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_wing",
+      "portrait": "Story/heroine_sailin",
+      "text": "……\n\n她张了张嘴，没说出话来。喉咙动了一下，眼睛里那层防备裂开一条缝。\n\n你是第一个先问我疼不疼的人。",
+      "next": "route_care_2"
+    },
+    "route_care_2": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wing",
+      "portrait": "Story/heroine_sailin",
+      "text": "她笑了一下，很短，然后就笑不动了。\n\n人往旁边歪过去的时候，翅膀还努力地往回收了收，像是不想占太多地方。",
+      "next": "act1_01"
+    },
+    "act1_01": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "{主角}把她背回了据点。一路颠簸，她也没醒，只有那对折断的翼随着脚步轻轻晃动，像两片随时会散掉的羽毛。",
+      "next": "act1_02"
+    },
+    "act1_02": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "屋子里很冷。{主角}生起火，把她放在最靠近炉火的草铺上，又翻出仅剩的干净布条。",
+      "next": "act1_03"
+    },
+    "act1_03": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "……短命种。\n\n她睁开眼的第一句话，还是那个称呼，声音却轻得像要散掉。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act1_04"
+    },
+    "act1_04": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "是我。这里很安全。\n\n{主角}蹲下身，把一碗热水递到她面前，没有多解释什么。",
+      "next": "choice_act1_soup"
+    },
+    "choice_act1_soup": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "她盯着那碗热水，没接。\n\n「你打算怎么处置我？」",
+      "choices": [
+        {
+          "text": "「先喝口热汤吧，天大的事先等身体好了再说。」",
+          "next": "act1_soup_soft"
+        },
+        {
+          "text": "「不管卡利多派谁来，这里都是我的地盘，我会保护你。」",
+          "next": "act1_soup_firm"
+        }
+      ]
+    },
+    "act1_soup_soft": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "她怔了一下，慢慢接过碗。热气扑在脸上，她的睫毛颤了颤，没有再说「短命种」。",
+      "opinion": 15,
+      "next": "act1_cure_01"
+    },
+    "act1_soup_firm": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "她没说话，只是盯着{主角}看了很久，眼里的防备裂开一条缝，然后轻轻「嗯」了一声。",
+      "opinion": 12,
+      "next": "act1_cure_01"
+    },
+    "act1_cure_01": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "等她把碗放下，{主角}才指了指她的翼：\n\n「……能让我看看吗？」",
+      "next": "act1_cure_02"
+    },
+    "act1_cure_02": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "她没有拒绝。折断的翼骨露在空气里，{主角}的手很稳，一点点把断口对正、包扎起来。",
+      "next": "act1_cure_03"
+    },
+    "act1_cure_03": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "……你就不怕我是来害你们的？\n\n她突然问。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act1_cure_04"
+    },
+    "act1_cure_04": {
+      "speaker": "旁白",
+      "background": "Story/cg_treatment",
+      "text": "火光把两个人的影子投在墙上，一高一低。她看着{主角}包扎时专注的侧脸，第一次没有移开目光。",
+      "next": "act1_05"
+    },
+    "act1_05": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "十年前，我在野外差点被座狼吃掉，是一个从天而降的女孩救了我。\n\n{主角}忽然说。\n\n我找了她整整十年。",
+      "next": "act1_06"
+    },
+    "act1_06": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "她猛地抬头，那双紫罗兰色的眼睛定定地望过来。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act1_07"
+    },
+    "act1_07": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "……所以，你就是那个「短命种」。\n\n她的声音抖了一下，又很快压下去。\n\n你知不知道，卡利多已经下令清洗整个地表。你逃不掉的。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act1_end"
+    },
+    "act1_end": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_cabin",
+      "text": "火还在烧，屋外的风却越来越紧。\n\n这一夜，谁都没有再说话。",
+      "next": ""
+    },
+    "act2_01": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "塞琳的伤好得比预想快。没过几日，她已经能扶着墙在据点外走动，只是偶尔还会望着天空出神。",
+      "next": "act2_02"
+    },
+    "act2_02": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "……这就是地表的食物？\n\n她皱着眉咬下一口烤玉米派，耳尖却慢慢红了。\n\n也、也不是不能吃。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act2_03"
+    },
+    "act2_03": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "那就多吃点。\n\n{主角}把剩下的那份也推了过去，被她瞪了一眼。",
+      "next": "act2_04"
+    },
+    "act2_04": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "这样平静的日子没过几天。\n\n夜里，{主角}被远处一阵异样的嗡鸣惊醒——那声音和十年前座狼被烧成焦炭时，一模一样。",
+      "next": "act2_05"
+    },
+    "act2_05": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "卡利多的先遣搜捕队到了。",
+      "next": "act2_06"
+    },
+    "act2_06": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "……他们的目标是我。\n\n塞琳的声音很轻，却异常冷静。\n\n只要我还在这里，你们都会被卷进来。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act2_07"
+    },
+    "act2_07": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "你要做什么？\n\n{主角}拦住她。\n\n你又要一个人走，对不对？",
+      "next": "act2_08"
+    },
+    "act2_08": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "她没回答，只留下一封信，趁着雨幕翻出了窗。",
+      "next": "act2_rain_01"
+    },
+    "act2_rain_01": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "暴雨倾盆。\n\n{主角}冲进雨里，一路追着泥地上的脚印和那抹越来越淡的微光。",
+      "next": "act2_rain_02"
+    },
+    "act2_rain_02": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "在山坳尽头，他看见了她。\n\n她湿透了，翅膀在雨里重得抬不起来，却还在往远处走。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act2_rain_03"
+    },
+    "act2_rain_03": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "塞琳——！\n\n{主角}扑上去，一把抓住了她的手腕。",
+      "next": "act2_rain_04"
+    },
+    "act2_rain_04": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "放开我！\n\n她挣扎着，声音里全是雨水的凉。\n\n你根本不明白，留下来会死多少人……",
+      "portrait": "Story/heroine_sailin",
+      "next": "act2_rain_05"
+    },
+    "act2_rain_05": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "泥水顺着两个人的脸往下淌。谁都没有松手。",
+      "next": "act2_rain_06"
+    },
+    "act2_rain_06": {
+      "speaker": "旁白",
+      "background": "Story/cg_rain_hold",
+      "text": "闪电照亮了整片山坳。\n\n他死死攥着她的手腕，把她整个人往回拉，就像十年前那个从天而降的身影，此刻说什么也不能再放走。",
+      "next": "choice_act2_rain"
+    },
+    "choice_act2_rain": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "雨声里，她不再挣扎，只是抬头看着{主角}。",
+      "choices": [
+        {
+          "text": "「我已经找了你整整十年，绝不可能再放你走！」",
+          "next": "act2_rain_stay"
+        },
+        {
+          "text": "「这里也是你的家，我们是一个集体，要抗一起抗！」",
+          "next": "act2_rain_team"
+        }
+      ]
+    },
+    "act2_rain_stay": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "她愣住了，雨水从睫毛上滴下来。\n\n很久，她才很小声地说了一句：\n\n……蠢货。",
+      "opinion": 20,
+      "next": "act2_end"
+    },
+    "act2_rain_team": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "她的手终于不再往外挣。\n\n两个人互相搀着，在雨里一起往回走。",
+      "opinion": 15,
+      "next": "act2_end"
+    },
+    "act2_end": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_wild",
+      "text": "那一夜之后，塞琳没有再离开。\n\n她把那封信撕了，重新坐回炉火旁，像是终于认下了这处栖身之地。",
+      "next": ""
+    },
+    "act3_01": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "据点北边，有一座荒废多年的古代通讯塔。\n\n塞琳盯着它看了很久，忽然说：这东西，或许能救我们。",
+      "next": "act3_02"
+    },
+    "act3_02": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "我体内的星核，能驱动它。\n\n她顿了顿，避开{主角}的目光。\n\n……只是要重新校准，风险很大。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act3_03"
+    },
+    "act3_03": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "要怎么做？\n\n{主角}问得干脆。\n\n别一个人扛。",
+      "next": "act3_04"
+    },
+    "act3_04": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "于是接下来几天，两人在塔下日夜忙碌。\n\n他们要用这座古塔，反制卡利多即将降临的轨道清洗。",
+      "next": "act3_05"
+    },
+    "act3_05": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "决战前夜，{主角}在塔顶找到了她。\n\n月光很薄，她一个人站在风里。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act3_night_01"
+    },
+    "act3_night_01": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_night",
+      "text": "……你怎么上来了。\n\n她没回头，声音被风吹散了一半。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act3_night_02"
+    },
+    "act3_night_02": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_night",
+      "text": "想来看看你。\n\n{主角}走到她身边，和她一起望着脚下的灯火。",
+      "next": "act3_night_03"
+    },
+    "act3_night_03": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "沉默了很久，她忽然从颈间解下一根羽毛，递了过来。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act3_night_04"
+    },
+    "act3_night_04": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_night",
+      "text": "这是……我的誓约之羽。\n\n她的声音很轻。\n\n明天，如果我回不来了，就让它替我陪着你。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act3_night_05"
+    },
+    "act3_night_05": {
+      "speaker": "旁白",
+      "background": "Story/cg_promise",
+      "text": "月光落在羽毛上，泛起一圈极淡的光。\n\n两个影子在塔顶并排站着，像是要把这一刻刻进夜里。",
+      "next": "choice_act3_eve"
+    },
+    "choice_act3_eve": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "风停了。\n\n{主角}握紧了那根羽毛。",
+      "choices": [
+        {
+          "text": "「等打完这仗，我带你去看看你从没见过的地表大海。」",
+          "next": "act3_eve_future"
+        },
+        {
+          "text": "「不论你的翅膀还能否飞回天空，你都永远是我的光。」",
+          "next": "act3_eve_light"
+        }
+      ]
+    },
+    "act3_eve_future": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "她终于转过脸来，笑了。\n\n……好。说话算话。",
+      "opinion": 25,
+      "next": "act3_end"
+    },
+    "act3_eve_light": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "她怔了一下，耳尖红得厉害，飞快地别过脸去。\n\n……笨蛋，谁要你……",
+      "opinion": 25,
+      "next": "act3_end"
+    },
+    "act3_end": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_night",
+      "text": "黎明将至。\n\n两个人并肩走下塔顶，走向即将到来的终局。",
+      "next": ""
+    },
+    "act4_01": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "信标充能进入极限读秒。\n\n天际裂开一道缝，卡利多天界裁决官的主炮，缓缓锁定了他们。",
+      "next": "act4_02"
+    },
+    "act4_02": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "来不及了……\n\n塞琳抬头望着那道压下来的光，脸色白得吓人。",
+      "portrait": "Story/heroine_sailin",
+      "next": "act4_03"
+    },
+    "act4_03": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "毁灭的光束，正在落下。\n\n生死，只在这一瞬。",
+      "next": "choice_climax"
+    },
+    "choice_climax": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "光，到了眼前。",
+      "choices": [
+        {
+          "text": "冲上去挡在塞琳身前，替她挡下这记毁灭光束！",
+          "next": "be1_start"
+        },
+        {
+          "text": "拉住塞琳强行后撤（塞琳含泪启动中枢过载）",
+          "next": "be2_start"
+        },
+        {
+          "text": "握紧手中的誓约之羽，与塞琳一同将星核逆向过载！",
+          "next": "ge_start"
+        }
+      ]
+    },
+    "be1_start": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "这一次，换我来保护你。\n\n{主角}没有犹豫，转身扑向塞琳，用身体挡在了她身前。",
+      "next": "be1_01"
+    },
+    "be1_01": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "天界主炮贯穿了{主角}的胸口。",
+      "next": "be1_02"
+    },
+    "be1_02": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "……终于，再次守护住你了。\n\n他倒在塞琳怀里，微笑着闭上了眼睛。",
+      "next": "be1_end_03"
+    },
+    "be1_end_03": {
+      "speaker": "旁白",
+      "background": "Story/cg_be1_hero_death",
+      "text": "塞琳抱着他，浑身发抖。\n\n天空之城的少女，第一次尝到了地表最痛的死别。",
+      "next": "be1_04"
+    },
+    "be1_04": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "机控光环在悲恸中暴走黑化，泯灭级的冲击波扫过，把追杀而来的机兵尽数碾成灰烬。",
+      "next": "be1_05"
+    },
+    "be1_05": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "硝烟散尽。\n\n她以凡人的铁刃，亲手割断了自己那对象征高贵的天空之翼。",
+      "next": "be1_end"
+    },
+    "be1_end": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "此后，她再没有离开过他的坟前。\n\n青丝伴风，守望一生。",
+      "next": ""
+    },
+    "be2_start": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "塞琳——！\n\n{主角}伸手要拉她，却被她一把推开。",
+      "next": "be2_01"
+    },
+    "be2_01": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "我已经让你找了十年……\n\n她含着泪，微笑着摇头。\n\n这一次，不能再让你为我死了。",
+      "portrait": "Story/heroine_sailin",
+      "next": "be2_02"
+    },
+    "be2_02": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "她启动了机控核心的禁断超载。",
+      "next": "be2_end_03"
+    },
+    "be2_end_03": {
+      "speaker": "旁白",
+      "background": "Story/cg_be2_heroine_fade",
+      "text": "圣洁的光环化作撑天力场，反弹的净化光束瓦解了整支卡利多舰队。\n\n而她的身躯，在光尘中寸寸羽化。",
+      "next": "be2_04"
+    },
+    "be2_04": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "漫天的星屑散尽，只留下一枚失去光泽的残片，落在{主角}颤抖的手心。",
+      "next": "be2_05"
+    },
+    "be2_05": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "地表重归安宁。\n\n此后的岁月里，{主角}独自坐在信标塔顶，仰望空荡荡的晴空，直至白发苍苍。",
+      "next": "be2_end"
+    },
+    "be2_end": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "那道从天而降的光，终究还是熄灭了。",
+      "next": ""
+    },
+    "ge_start": {
+      "speaker": "{主角}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "塞琳，相信我！\n\n{主角}握紧誓约之羽，朝她伸出手。\n\n我们一起，把它逆向过载！",
+      "next": "ge_01"
+    },
+    "ge_01": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "……好。\n\n她把手放了上去。",
+      "portrait": "Story/heroine_sailin",
+      "next": "ge_02"
+    },
+    "ge_02": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "凡人十载的执念，与米莉拉的神圣誓约产生超常共鸣，一道稳态偏转矩阵在二人之间展开。",
+      "next": "ge_03"
+    },
+    "ge_03": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "致命的主炮被偏折射穿敌阵，星核内的最高授权密钥，反向覆盖了卡利多母舰。",
+      "next": "ge_04"
+    },
+    "ge_04": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "清洗协议，解除了。\n\n追捕部队缓缓撤军。",
+      "next": "ge_end_05"
+    },
+    "ge_end_05": {
+      "speaker": "旁白",
+      "background": "Story/cg_ge_dawn",
+      "text": "破晓的第一缕阳光穿透阴云，照在信标塔的残骸上。\n\n塞琳的光环褪去冰冷，染上柔和的晨曦。",
+      "next": "ge_06"
+    },
+    "ge_06": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "十年之约，你做到了……\n\n她傲娇又温柔地牵起{主角}的手。",
+      "portrait": "Story/heroine_sailin",
+      "next": "ge_07"
+    },
+    "ge_07": {
+      "speaker": "{女主}",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "那本小姐的下半辈子，就罚你一直陪着我了，笨蛋。",
+      "portrait": "Story/heroine_sailin",
+      "next": "ge_end"
+    },
+    "ge_end": {
+      "speaker": "旁白",
+      "background": "Story/bg_tianjiang_beacon",
+      "text": "星空下的双行线，自此并进。\n\n——完——",
+      "next": ""
+    }
+  },
+  "milestones": [
+    {
+      "_note": "第一个里程碑：开局就弹一封信。点「继续」后会执行 action=spawnHeroine，把女主生成出来并加入殖民地，然后进 galgame 界面。",
+      "_note_条件": "想让她晚几天再掉下来？把 type 改成 \"daysPassed\"，value 改成天数（比如 3 = 第 3 天）。",
+      "id": "m_meteor",
+      "letterTitle": "天降之物",
+      "letterText": "殖民地边缘的山坳方向传来一声闷响，接着是长久的安静。\n\n有什么东西从天上掉下来了。\n\n（点「继续」过去看看，「推迟」则稍后再处理。）",
+      "condition": {
+        "type": "always"
+      },
+      "action": "spawnHeroine",
+      "node": "meet_1"
+    },
+    {
+      "id": "m_act2_daily",
+      "letterTitle": "地表的炊烟",
+      "letterText": "塞琳的伤已经好了大半，这些日子她渐渐习惯了地表的炊烟与晨光。\n\n（点「继续」推进第二幕。）",
+      "condition": {
+        "type": "daysPassed",
+        "value": 7
+      },
+      "node": "act2_01",
+      "requireNode": "act1_end"
+    },
+    {
+      "id": "m_act3_eve",
+      "letterTitle": "信标重燃",
+      "letterText": "据点北边的古代通讯塔被重新点亮。决战，就要来了。\n\n（点「继续」推进第三幕。）",
+      "condition": {
+        "type": "daysPassed",
+        "value": 14
+      },
+      "node": "act3_01",
+      "requireNode": "act2_end"
+    },
+    {
+      "id": "m_act4_final",
+      "letterTitle": "终局",
+      "letterText": "天界裁决官的主炮已经锁定了这里。这是最后的时刻了。\n\n（点「继续」进入终局。）",
+      "condition": {
+        "type": "daysPassed",
+        "value": 20
+      },
+      "node": "act4_01",
+      "requireNode": "act3_end"
+    }
+  ]
+}
