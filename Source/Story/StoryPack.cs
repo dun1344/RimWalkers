@@ -96,6 +96,33 @@ namespace RimWalkers.Story
             }
         }
 
+        // 开局选择和载入旧档共用检查。只读已启用的 Mod 和完成加载的种族 Def。
+        public string UnavailableReason()
+        {
+            if (!StoryFileExists) return "《" + name + "》缺少剧本正文：" + storyFile;
+            List<string> missing = new List<string>();
+            foreach (string required in requiredMods)
+            {
+                bool found = false;
+                foreach (ModContentPack mod in LoadedModManager.RunningModsListForReading)
+                {
+                    if (mod != null && string.Equals(mod.PackageId, required, System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found) missing.Add(required);
+            }
+            foreach (string race in requiredRaces)
+            {
+                ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(race);
+                if (def == null || def.race == null) missing.Add(race);
+            }
+            if (missing.Count == 0) return null;
+            return "《" + name + "》缺少前置 Mod 或种族：" + string.Join("、", missing.ToArray());
+        }
+
         /// <summary>
         /// 从解析好的 JSON 字典构造。缺 id 或 name 时返回 null（这个包作废）。
         /// </summary>
@@ -104,7 +131,7 @@ namespace RimWalkers.Story
             if (root == null) return null;
 
             string id = JsonHelper.GetString(root, "id", null);
-            if (string.IsNullOrEmpty(id))
+            if (string.IsNullOrWhiteSpace(id))
             {
                 Log.Warning("[RimWalkers] 剧本包缺少 id，已跳过：" + dir);
                 return null;
@@ -116,7 +143,7 @@ namespace RimWalkers.Story
             pack.name = JsonHelper.GetString(root, "name", pack.id);
             pack.subtitle = JsonHelper.GetString(root, "subtitle", "");
             pack.description = JsonHelper.GetString(root, "description", "");
-            pack.scenarioDefName = JsonHelper.GetString(root, "scenarioDefName", "");
+            pack.scenarioDefName = JsonHelper.GetString(root, "scenarioDefName", "").Trim();
             pack.author = JsonHelper.GetString(root, "author", "");
             pack.version = JsonHelper.GetString(root, "version", "");
 

@@ -12,13 +12,13 @@
 //  缓存起来避免每次查都要扫磁盘。
 //
 //  【坏包怎么处理】
-//  任何一个包出问题（缺 pack.json、JSON 语法错、缺 id、story.json 不存在）
+//  任何一个包出问题（缺 pack.json、JSON 语法错、缺 id）
 //  都只跳过它自己并写一条警告，其它包照常加载。
 //  一个坏包绝对不能把整个 mod 拖崩 —— 玩家会看到全屏红字。
 //
 //  【和旧路径的关系】
 //  早期版本把剧本写死在 Story/Story_Milira.json。
-//  为了不让老玩家/老存档炸掉，StoryLoader 仍然能在找不到 pack 时回退到旧路径。
+//  只有没有 packs 目录的旧安装才使用旧路径。
 // ═══════════════════════════════════════════════════════════════════════
 
 using System.Collections.Generic;
@@ -152,6 +152,14 @@ namespace RimWalkers.Story
                     continue;
                 }
 
+                // 按稳定的目录顺序裁决，不能让本地化后的显示名决定开局绑定。
+                StoryPack existing = GetByScenarioDef(pack.scenarioDefName);
+                if (existing != null)
+                {
+                    Log.Error("[RimWalkers] 开局 " + pack.scenarioDefName + " 已绑定 "
+                        + existing.id + "，跳过冲突包 " + pack.id);
+                    continue;
+                }
                 packs.Add(pack);
             }
 
@@ -207,18 +215,8 @@ namespace RimWalkers.Story
                 return null;
             }
 
-            StoryPack pack = StoryPack.FromJson(dict, dir);
-            if (pack == null) return null;
-
-            // 正文文件必须存在，否则这个包跑不起来，提前剔除比进游戏再崩好
-            if (!pack.StoryFileExists)
-            {
-                Log.Warning("[RimWalkers] 剧本包找不到正文文件，已跳过：'"
-                    + pack.id + "' 缺少 " + pack.StoryFullPath);
-                return null;
-            }
-
-            return pack;
+            // 保留缺正文的绑定，选择页才能解释不可用原因，避免误选其它包。
+            return StoryPack.FromJson(dict, dir);
         }
 
         private static StoryPack GetByIdInList(List<StoryPack> list, string id)

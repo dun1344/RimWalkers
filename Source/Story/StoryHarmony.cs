@@ -60,6 +60,16 @@ namespace RimWalkers.Story
                 // 补丁失败不该拖垮游戏，只是"随机按钮可能又改背景了"。
                 Log.Error("[RimWalkers] Harmony 补丁应用失败，选人界面的背景保护将失效：" + e);
             }
+
+            // 与原有补丁隔离。即使游戏更新改了选择页，读档和运行时仍会校验依赖。
+            try
+            {
+                ScenarioAvailability.Install(harmonyInstance);
+            }
+            catch (Exception e)
+            {
+                Log.Error("[RimWalkers] 剧本选择页检查安装失败：" + e);
+            }
         }
 
         /// <summary>
