@@ -37,31 +37,185 @@ namespace RimWalkers.Story
     /// </summary>
     public class StoryProgress : GameComponent
     {
-        // ── 存档数据 ───────────────────────────────────────────────────
+        // ── 存档数据（v2 分桶结构，2026-12）────────────────────────────
+        //
+        // 【为什么进度要按剧本分桶，而不是直接摊在类上】
+        //   游戏内一个存档只能演一部剧本（新建殖民地时选定，中途不能换），
+        //   所以正常情况下永远只有一个桶。分桶不是为了"随时换剧本"，而是为了：
+        //     · 剧本包改名 / 临时移除时，旧进度原样留在桶里，不会被新剧本覆盖；
+        //     · 以后要做「二周目」「同一 mod 内双剧本」时，不用再动一次存档结构。
+        //
+        // 【v1 → v2 迁移】
+        //   旧存档把 storyId / currentNode / triggeredMilestones … 直接摊在本类
+        //   根节点上。读档时这些字段先读进 legacy* 临时字段，再由 MigrateFromV1()
+        //   整体塞进 packs["tianjiang"]，玩家完全无感。
+        //
+        // 【⚠ 不可逆】
+        //   一旦有玩家用这个版本存过档，结构就不能再改。以后要加字段只能加在
+        //   PackProgress 里并给默认值，不能动已有字段的名字。
+
+        /// <summary>存档结构版本。0/1 = 旧单剧本存档，2 = 分桶存档</summary>
+        private int saveVersion = 0;
+
+        /// <summary>这一局固定使用哪个剧本包 id。写入后不再变（游戏内不能换剧本）</summary>
+        private string currentPackId = "";
+
+        /// <summary>各剧本的进度。正常只有一个元素，见上面的分桶说明</summary>
+        private List<PackProgress> packs = new List<PackProgress>();
+
+        /// <summary>当前存档结构版本号（写档时用）</summary>
+        private const int SAVE_VERSION_CURRENT = 2;
+
+        /// <summary>
+        /// 剧本 id 兜底值。旧存档里没有 storyId（组件挂上去后玩家没进过剧情）
+        /// 时，按首发剧本处理。
+        /// </summary>
+        private const string DEFAULT_PACK_ID = "tianjiang";
+
+        // ── v1 旧字段的临时落脚点（只在读旧档时用，绝不写回）────────────
+
+        private string legacyStoryId = "";
+        private string legacyCurrentNode = "";
+        private List<string> legacyTriggeredMilestones;
+        private List<string> legacyVisitedNodes;
+        private List<string> legacyPendingLetterMilestones;
+        private List<string> legacyOpinionAppliedNodes;
+        private int legacyLastCheckTick = -99999;
+
+        /// <summary>
+        /// 一部剧本的进度。所有「这段剧情演到哪了」的数据都在这里。
+        ///
+        /// 【什么该放这里】当前节点、已触发里程碑、已访问节点、待处理信件、
+        /// 已结算好感节点 —— 它们都是"相对某一段剧本"的状态。
+        ///
+        /// 【什么不该放这里】主角/女主引用、前传是否播过 —— 它们描述的是
+        /// "这个存档"，跟演哪部剧本无关，所以留在 StoryProgress 根上。
+        ///
+        /// 【为什么是 public 而不是 private】Scribe 的 LookMode.Deep 会通过
+        /// 反射 `Activator.CreateInstance` 造空对象；类型若是 internal/private，
+        /// 从游戏主程序集（Assembly-CSharp）反射进来会抛 MethodAccessException。
+        /// </summary>
+        public sealed class PackProgress : IExposable
+        {
+            public string packId = "";
+            public string currentNode = "";
+            public List<string> triggeredMilestones = new List<string>();
+            public List<string> pendingLetterMilestones = new List<string>();
+            public List<string> visitedNodes = new List<string>();
+            public int lastCheckTick = -99999;
+            public List<string> opinionAppliedNodes = new List<string>();
+
+            public void ExposeData()
+            {
+                Scribe_Values.Look(ref packId, "packId", "");
+                Scribe_Values.Look(ref currentNode, "currentNode", "");
+                Scribe_Collections.Look(ref triggeredMilestones, "triggeredMilestones", LookMode.Value);
+                Scribe_Collections.Look(ref pendingLetterMilestones, "pendingLetterMilestones", LookMode.Value);
+                Scribe_Collections.Look(ref visitedNodes, "visitedNodes", LookMode.Value);
+                Scribe_Values.Look(ref lastCheckTick, "lastCheckTick", -99999);
+                Scribe_Collections.Look(ref opinionAppliedNodes, "opinionAppliedNodes", LookMode.Value);
+
+                if (triggeredMilestones == null) triggeredMilestones = new List<string>();
+                if (pendingLetterMilestones == null) pendingLetterMilestones = new List<string>();
+                if (visitedNodes == null) visitedNodes = new List<string>();
+                if (opinionAppliedNodes == null) opinionAppliedNodes = new List<string>();
+            }
+        }
+
+        /// <summary>
+        /// 当前剧本的进度桶。**永远不为 null** —— 缺了就当场建一个，
+        /// 这样所有读写旧字段的地方都不用判空。
+        ///
+        /// 【为什么不叫 Current】`Current` 是 RimWorld 自己的静态类
+        /// （`Current.Game` / `Current.ProgramState`），同名会把本类里所有
+        /// `Current.xxx` 解析到实例属性上，编译直接炸。
+        /// </summary>
+        private PackProgress ActivePack
+        {
+            get
+            {
+                if (packs == null) packs = new List<PackProgress>();
+
+                if (packs.Count == 1 && packs[0] != null) return packs[0];
+
+                for (int i = 0; i < packs.Count; i++)
+                {
+                    PackProgress p = packs[i];
+                    if (p == null) continue;
+                    if (string.Equals(p.packId ?? "", currentPackId ?? "",
+                            System.StringComparison.Ordinal))
+                    {
+                        return p;
+                    }
+                }
+
+                PackProgress created = new PackProgress();
+                created.packId = currentPackId ?? "";
+                packs.Add(created);
+                return created;
+            }
+        }
 
         /// <summary>当前正在演哪部剧本（对应 JSON 里的 id）。空 = 还没初始化</summary>
-        private string storyId = "";
+        private string storyId
+        {
+            get { return ActivePack.packId; }
+            set
+            {
+                string id = value ?? "";
+                // currentPackId 是"这一局用哪个包"的唯一真相，先同步
+                if (!string.IsNullOrEmpty(id)) currentPackId = id;
+                ActivePack.packId = id;
+            }
+        }
 
         /// <summary>剧情当前停留在哪个节点。空 = 还没开始</summary>
-        private string currentNode = "";
+        private string currentNode
+        {
+            get { return ActivePack.currentNode; }
+            set { ActivePack.currentNode = value ?? ""; }
+        }
 
         /// <summary>已经触发过的里程碑 id 列表。防止同一封信弹两次</summary>
-        private List<string> triggeredMilestones = new List<string>();
+        private List<string> triggeredMilestones
+        {
+            get { return ActivePack.triggeredMilestones; }
+            set { ActivePack.triggeredMilestones = value ?? new List<string>(); }
+        }
 
         /// <summary>
         /// 已经弹过信封、但玩家还没点「继续」的里程碑 id。
         /// 用来避免"信还挂在屏幕右边，却又弹了一封一模一样的"。
         /// </summary>
-        private List<string> pendingLetterMilestones = new List<string>();
+        private List<string> pendingLetterMilestones
+        {
+            get { return ActivePack.pendingLetterMilestones; }
+            set { ActivePack.pendingLetterMilestones = value ?? new List<string>(); }
+        }
 
         /// <summary>
         /// 已经走过的剧情节点 id 列表。里程碑的 requireNode 用它判断
         /// 「上一章是否已经读完」，防止拖到后面某天连跳好几章。
         /// </summary>
-        private List<string> visitedNodes = new List<string>();
+        private List<string> visitedNodes
+        {
+            get { return ActivePack.visitedNodes; }
+            set { ActivePack.visitedNodes = value ?? new List<string>(); }
+        }
 
-        /// <summary>上次检查里程碑时的 tick。用来控制检查频率，省性能</summary>
-        private int lastCheckTick = -99999;
+        /// <summary>上次检查里程碑时的 tick（历史字段，已不参与判断，仅兼容旧档）</summary>
+        private int lastCheckTick
+        {
+            get { return ActivePack.lastCheckTick; }
+            set { ActivePack.lastCheckTick = value; }
+        }
+
+        /// <summary>已经结算过好感事件的节点 id 列表（进存档，按剧本分桶）</summary>
+        private List<string> opinionAppliedNodes
+        {
+            get { return ActivePack.opinionAppliedNodes; }
+            set { ActivePack.opinionAppliedNodes = value ?? new List<string>(); }
+        }
 
         /// <summary>
         /// 上次检查里程碑的时刻，单位是**秒**。真正在用的频率控制就是这个。
@@ -319,8 +473,8 @@ namespace RimWalkers.Story
         //   如果只存在内存里，读档后 list 是空的，又会再加一遍。
         //   所以它必须跟 triggeredMilestones 一样存进存档。
 
-        /// <summary>已经结算过好感事件的节点 id 列表（进存档）</summary>
-        private List<string> opinionAppliedNodes = new List<string>();
+        // 注：opinionAppliedNodes 的声明已经上移到存档数据区，
+        //     它现在是「当前剧本进度桶」上的属性，不再是本类的独立字段。
 
         /// <summary>这个节点是不是已经给过好感了？</summary>
         public bool HasOpinionApplied(string nodeId)
@@ -1666,16 +1820,106 @@ namespace RimWalkers.Story
         /// 每个 Scribe_Value.Look 的第三个参数是"旧存档没有这个字段时的默认值" ——
         /// 这样即使玩家用旧版本存档，加字段也不会崩。
         /// </summary>
+        /// <summary>
+        /// 把 v1（单剧本、字段摊在根上）存档迁移成 v2（分桶）。
+        ///
+        /// 【什么时候跑】只在读档的 LoadingV1 阶段跑一次，写档永远不跑。
+        /// 【幂等性】packs 里已经有数据就直接跳过 —— 不会再搬一遍。
+        /// 【兜底】旧档连 storyId 都没写过（组件挂上去后玩家没进过剧情），
+        /// 但有里程碑/节点数据时，按首发剧本 DEFAULT_PACK_ID 建桶。
+        /// </summary>
+        private void MigrateFromV1()
+        {
+            if (packs == null) packs = new List<PackProgress>();
+
+            bool hasLegacyData =
+                !string.IsNullOrEmpty(legacyStoryId)
+                || !string.IsNullOrEmpty(legacyCurrentNode)
+                || (legacyTriggeredMilestones != null && legacyTriggeredMilestones.Count > 0)
+                || (legacyVisitedNodes != null && legacyVisitedNodes.Count > 0)
+                || (legacyPendingLetterMilestones != null && legacyPendingLetterMilestones.Count > 0)
+                || (legacyOpinionAppliedNodes != null && legacyOpinionAppliedNodes.Count > 0);
+
+            if (packs.Count == 0 && hasLegacyData)
+            {
+                PackProgress migrated = new PackProgress();
+                migrated.packId = string.IsNullOrEmpty(legacyStoryId)
+                    ? DEFAULT_PACK_ID
+                    : legacyStoryId;
+                migrated.currentNode = legacyCurrentNode ?? "";
+                if (legacyTriggeredMilestones != null)
+                    migrated.triggeredMilestones = legacyTriggeredMilestones;
+                if (legacyVisitedNodes != null)
+                    migrated.visitedNodes = legacyVisitedNodes;
+                if (legacyPendingLetterMilestones != null)
+                    migrated.pendingLetterMilestones = legacyPendingLetterMilestones;
+                if (legacyOpinionAppliedNodes != null)
+                    migrated.opinionAppliedNodes = legacyOpinionAppliedNodes;
+                migrated.lastCheckTick = legacyLastCheckTick;
+                packs.Add(migrated);
+
+                if (string.IsNullOrEmpty(currentPackId)) currentPackId = migrated.packId;
+
+                Log.Message("[RimWalkers] 旧存档进度已迁移到分桶结构：剧本 '"
+                    + migrated.packId + "'，当前节点 '"
+                    + (string.IsNullOrEmpty(migrated.currentNode) ? "(未开始)" : migrated.currentNode)
+                    + "'，已触发里程碑 " + migrated.triggeredMilestones.Count + " 个");
+            }
+            else if (string.IsNullOrEmpty(currentPackId) && packs.Count > 0 && packs[0] != null)
+            {
+                // 已有分桶但没记住"这局用哪个"（理论上不该发生），补一下
+                currentPackId = packs[0].packId;
+            }
+
+            saveVersion = SAVE_VERSION_CURRENT;
+
+            // 临时字段用完即弃，别让旧数据长期挂在内存里
+            legacyTriggeredMilestones = null;
+            legacyVisitedNodes = null;
+            legacyPendingLetterMilestones = null;
+            legacyOpinionAppliedNodes = null;
+        }
+
+        /// <summary>
+        /// 存档/读档。RimWorld 会自动调用。
+        /// 每个 Scribe_Value.Look 的第三个参数是"旧存档没有这个字段时的默认值" ——
+        /// 这样即使玩家用旧版本存档，加字段也不会崩。
+        ///
+        /// 【v2 写档格式】saveVersion + currentPackId + packs[]，
+        /// 外加与剧本无关的角色引用 / 前传标记。旧字段一个都不写。
+        /// </summary>
         public override void ExposeData()
         {
             base.ExposeData();
 
-            Scribe_Values.Look(ref storyId, "storyId", "");
-            Scribe_Values.Look(ref currentNode, "currentNode", "");
-            Scribe_Collections.Look(ref triggeredMilestones, "triggeredMilestones", LookMode.Value);
-            Scribe_Collections.Look(ref visitedNodes, "visitedNodes", LookMode.Value);
-            Scribe_Collections.Look(ref pendingLetterMilestones, "pendingLetterMilestones", LookMode.Value);
-            Scribe_Values.Look(ref lastCheckTick, "lastCheckTick", -99999);
+            // ── 存档结构版本 ───────────────────────────────────────────
+            Scribe_Values.Look(ref saveVersion, "saveVersion", 0);
+            if (Scribe.mode == LoadSaveMode.Saving && saveVersion < SAVE_VERSION_CURRENT)
+            {
+                saveVersion = SAVE_VERSION_CURRENT;
+            }
+
+            // ── v1 旧字段：只在读旧档时读，绝不写回 ─────────────────────
+            //   写回的话新档里会同时出现新旧两套字段，以后就有两份
+            //   互相打架的"真相"，迁移逻辑也再也分不清谁是新的。
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                Scribe_Values.Look(ref legacyStoryId, "storyId", "");
+                Scribe_Values.Look(ref legacyCurrentNode, "currentNode", "");
+                Scribe_Collections.Look(ref legacyTriggeredMilestones,
+                    "triggeredMilestones", LookMode.Value);
+                Scribe_Collections.Look(ref legacyVisitedNodes,
+                    "visitedNodes", LookMode.Value);
+                Scribe_Collections.Look(ref legacyPendingLetterMilestones,
+                    "pendingLetterMilestones", LookMode.Value);
+                Scribe_Values.Look(ref legacyLastCheckTick, "lastCheckTick", -99999);
+                Scribe_Collections.Look(ref legacyOpinionAppliedNodes,
+                    "opinionAppliedNodes", LookMode.Value);
+            }
+
+            // ── v2 分桶结构 ───────────────────────────────────────────
+            Scribe_Values.Look(ref currentPackId, "currentPackId", "");
+            Scribe_Collections.Look(ref packs, "packs", LookMode.Deep);
 
             // ★ 开局前传的两个状态标记。
             //   【为什么 prologueInited 也必须存】如果不存，读档后它永远是 false，
@@ -1699,17 +1943,15 @@ namespace RimWalkers.Story
             Scribe_References.Look<Pawn>(ref mainCharacter, "mainCharacter", false);
             Scribe_References.Look<Pawn>(ref heroine, "heroine", false);
 
-            // ★ 好感度：已结算过的剧情节点（2026-11-03 新增）。
-            //   和 triggeredMilestones 一样是"这件事已经做过了"的记录。
-            //   必须进存档：玩家很可能在一个加好感的节点之后存档、读档、
-            //   再看一遍那段剧情 —— 如果只存内存里，好感会被重复加。
-            Scribe_Collections.Look(ref opinionAppliedNodes, "opinionAppliedNodes",
-                LookMode.Value);
+            // ── 读档后收尾 ─────────────────────────────────────────────
+            if (Scribe.mode == LoadSaveMode.LoadingVars)
+            {
+                MigrateFromV1();
 
-            // 读档后集合可能是 null（旧存档），补一个空列表防止空引用
-            if (triggeredMilestones == null) triggeredMilestones = new List<string>();
-            if (pendingLetterMilestones == null) pendingLetterMilestones = new List<string>();
-            if (opinionAppliedNodes == null) opinionAppliedNodes = new List<string>();
+                // 分桶里的集合已在各自 ExposeData 里补过 null；
+                // 这里再确认一次 packs 本身，防止空引用。
+                if (packs == null) packs = new List<PackProgress>();
+            }
         }
     }
 }
