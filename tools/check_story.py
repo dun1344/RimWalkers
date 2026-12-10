@@ -67,6 +67,12 @@ VALID_ACTIONS = {"", "spawnHeroine"}
 VALID_ROLES = {"main", "heroine"}
 # 文本里认识的占位符，见 StoryVars / Window_Galgame 的替换逻辑。
 VALID_PLACEHOLDERS = {"主角", "女主"}
+# 推荐表情清单 —— 与 StoryPortrait.KNOWN_EXPRESSIONS 逐字对齐。
+# 加新表情时两边一起改；不在清单里的词只是**警告**，不是错误（框架不限制）。
+KNOWN_EXPRESSIONS = {
+    "normal", "smile", "happy", "shy", "sad", "cry",
+    "angry", "annoyed", "surprise", "serious", "pain", "tired",
+}
 
 
 class Report:
@@ -166,30 +172,111 @@ def check_placeholders(text, where, rep):
                      % (where, name, "}, {".join(sorted(VALID_PLACEHOLDERS))))
 
 
+def _norm_tex(rel_path, where, rep):
+    """校验贴图路径的写法，返回去掉 .png 后的相对路径；写法不合法则返回 None。"""
+    if not rel_path:
+        return None
+    if os.path.isabs(rel_path) or "\\" in rel_path:
+        rep.err("%s 的贴图路径应该是相对 Textures/ 的 POSIX 路径（正斜杠、不带扩展名），"
+                "现在是 %r。" % (where, rel_path))
+        return None
+    if rel_path.endswith(".png"):
+        rep.warn("%s 的贴图路径不要带 .png 扩展名，现在是 %r。" % (where, rel_path))
+        rel_path = rel_path[:-4]
+    return rel_path
+
+
+def _tex_full(rel_path):
+    """相对路径 → 磁盘上的绝对路径（给人看的）。"""
+    full = os.path.join(TEXTURES_DIR, *rel_path.split("/")) + ".png"
+    return full.replace(os.sep, "/")
+
+
+def _tex_exists(rel_path):
+    """贴图是否存在。返回 None 表示"没法判断"（整个 Textures 目录都没有）。"""
+    if not os.path.isdir(TEXTURES_DIR):
+        return None
+    full = os.path.join(TEXTURES_DIR, *rel_path.split("/")) + ".png"
+    return os.path.isfile(full)
+
+
 def check_texture(rel_path, where, rep, seen):
-    """background / portrait 指向 Textures/ 下的贴图。缺图不崩，但会黑屏。
+    """background 指向 Textures/ 下的贴图。缺图不崩，但会黑屏。
 
     seen 是一个跨节点共享的集合：同一张缺失的图只报一次，
     否则 60 个节点共用两个背景时会刷满屏。
     """
-    if not rel_path:
+    rel = _norm_tex(rel_path, where, rep)
+    if not rel or rel in seen:
         return
-    if os.path.isabs(rel_path) or "\\" in rel_path:
-        rep.err("%s 的贴图路径应该是相对 Textures/ 的 POSIX 路径（正斜杠、不带扩展名），"
-                "现在是 %r。" % (where, rel_path))
+    seen.add(rel)
+    if _tex_exists(rel) is False:
+        rep.warn("贴图不存在：%s（相对 Textures/，游戏里会是纯黑，不会崩）" % _tex_full(rel))
+
+
+def check_portrait(node, where, rep, seen):
+    """立绘：portrait（角色底图）+ expression（表情差分）。
+
+    回退链与 StoryPortrait.Load 完全一致：
+        1. <portrait>_<expression>
+        2. <portrait>          ← 差分没画时退回底图
+        3. 不显示立绘
+    所以「差分图不存在」只是警告，不是错误。
+
+    【底图整张都缺的时候】只报底图一次，不再逐个表情刷屏 ——
+    否则一个角色 11 个表情会把控制台灌满，掩盖真正的错误。
+    """
+    base = node.get("portrait")
+    raw_expr = node.get("expression")
+    expr = None
+
+    if raw_expr is not None:
+        if not isinstance(raw_expr, str):
+            rep.err("%s 的 expression 应该是字符串（如 \"smile\"），现在是 %r。"
+                    % (where, raw_expr))
+        else:
+            e = raw_expr.strip().lower()
+            if e:
+                expr = e
+                # 这个值会被拼成文件名，所以字符集要干净
+                if not re.match(r"^[a-z0-9_]+$", e):
+                    rep.err("%s 的 expression = %r 只能用小写字母/数字/下划线（要当文件名用）。"
+                            % (where, expr))
+                elif e not in KNOWN_EXPRESSIONS:
+                    rep.warn("%s 的 expression = %r 不在推荐清单里（%s）。能跑，"
+                             "但美术得知道要画 <底图>_%s.png。"
+                             % (where, expr,
+                                ", ".join(sorted(KNOWN_EXPRESSIONS)), expr))
+        if expr and not base:
+            rep.err("%s 写了 expression 却没有 portrait —— 表情没有可以依附的角色底图。"
+                    % where)
+
+    rel = _norm_tex(base, where, rep)
+    if not rel:
         return
-    if rel_path.endswith(".png"):
-        rep.warn("%s 的贴图路径不要带 .png 扩展名，现在是 %r。" % (where, rel_path))
-        rel_path = rel_path[:-4]
-    if rel_path in seen:
+
+    base_exists = _tex_exists(rel)
+
+    # 底图都没有 → 报一次底图，表情的事就不提了（全是"缺"）
+    if base_exists is False:
+        key = "base:" + rel
+        if key not in seen:
+            seen.add(key)
+            rep.warn("立绘底图不存在：%s（相对 Textures/，游戏里不显示人物，不会崩）"
+                     % _tex_full(rel))
         return
-    seen.add(rel_path)
-    if not os.path.isdir(TEXTURES_DIR):
-        return  # 整个 Textures 都没有时不必逐条报
-    full = os.path.join(TEXTURES_DIR, *rel_path.split("/")) + ".png"
-    if not os.path.isfile(full):
-        rep.warn("贴图不存在：%s（相对 Textures/，游戏里会是纯黑，不会崩）"
-                 % full.replace(os.sep, "/"))
+
+    # 底图存在（或没法判断）→ 差分图单独判断
+    if not expr:
+        return
+    diff_rel = rel + "_" + expr
+    key = "diff:" + diff_rel
+    if key in seen:
+        return
+    seen.add(key)
+    if _tex_exists(diff_rel) is False:
+        rep.warn("表情差分不存在：%s —— 游戏里会回退用底图（表情暂时不变），不会崩。"
+                 % _tex_full(diff_rel))
 
 
 def check_nodes(d, rep):
@@ -209,7 +296,8 @@ def check_nodes(d, rep):
             rep.warn("%s 没有 text，对话框会是空的。" % where)
         check_placeholders(n.get("text"), where, rep)
         check_texture(n.get("background"), where, rep, tex_seen)
-        check_texture(n.get("portrait"), where, rep, tex_seen)
+        # 立绘单独走一条：它要同时看 portrait 和 expression（表情差分）
+        check_portrait(n, where, rep, tex_seen)
 
         if "opinion" in n and not isinstance(n["opinion"], int):
             rep.err("%s 的 opinion 应该是整数，现在是 %r。" % (where, n["opinion"]))

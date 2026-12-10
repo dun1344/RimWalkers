@@ -16,7 +16,9 @@
 //        "speaker": "旁白",
 //        "text": "……",
 //        "background": "Story/bg_night",     ← Textures/ 下的相对路径，没有就纯黑
-//        "portrait": "Story/milira_normal",  ← 立绘，同上
+//        "portrait": "Story/heroine_sailin",  ← 立绘（角色底图），同上
+//        "expression": "shy",                 ← 表情差分：实际读 heroine_sailin_shy
+//                                                不写 = 底图；缺图自动回退底图
 //        "next": "node2"                     ← 下一句；没有就是本节点结束
 //      },
 //      "node2": {
@@ -75,8 +77,32 @@ namespace RimWalkers.Story
         /// <summary>背景贴图路径（相对 Textures/，不带扩展名）。空 = 纯黑</summary>
         public string background;
 
-        /// <summary>立绘贴图路径。空 = 不显示立绘</summary>
+        /// <summary>
+        /// 立绘贴图路径 —— 这里写的是**角色底图**，不含表情。
+        /// 如 "Story/heroine_sailin"。空 = 不显示立绘。
+        ///
+        /// 【为什么不把表情直接写进这个路径】
+        ///   那样每个节点都要写全 "Story/heroine_sailin_shy"，
+        ///   角色一多就是复制粘贴灾难，写错一个字黑屏。
+        ///   表情单独放 <see cref="expression"/>，由 StoryPortrait 拼路径。
+        /// </summary>
         public string portrait;
+
+        /// <summary>
+        /// 立绘的表情差分（2026-12-10 新增）。
+        ///
+        /// 【写法】只写一个词，如 "smile" / "shy" / "sad"，
+        ///   实际读的图是 portrait + "_" + expression。
+        ///
+        /// 【不写 / 写 normal】= 读底图本身（老剧情一行不用改）。
+        ///
+        /// 【找不到差分】自动退回底图，不会崩、不会紫粉方格。
+        ///   所以美术可以先把底图交上来，表情一张张补。
+        ///
+        /// 【推荐清单】见 StoryPortrait.KNOWN_EXPRESSIONS。
+        ///   那是建议不是限制，写清单外的词也能跑。
+        /// </summary>
+        public string expression;
 
         /// <summary>下一句的节点 id。没有则为剧情本段结束</summary>
         public string next;
@@ -544,6 +570,9 @@ namespace RimWalkers.Story
                     node.text = JsonHelper.GetString(nd, "text", "");
                     node.background = JsonHelper.GetString(nd, "background", null);
                     node.portrait = JsonHelper.GetString(nd, "portrait", null);
+                    // ★ 表情差分（2026-12-10）：只写一个词，实际读 <portrait>_<expression>。
+                    //   找图与回退逻辑全在 StoryPortrait.Load，这里只做搬运。
+                    node.expression = JsonHelper.GetString(nd, "expression", null);
                     node.next = JsonHelper.GetString(nd, "next", null);
                     node.typewriter = JsonHelper.GetBool(nd, "typewriter", true);
                     node.pauseGame = JsonHelper.GetBool(nd, "pauseGame", true);

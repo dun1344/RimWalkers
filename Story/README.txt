@@ -2,26 +2,54 @@
  怎么改剧情 —— 给「不会写代码」的人看的说明
 ═══════════════════════════════════════════════════════════════════════
 
-你只需要改一个文件：
+你只需要改两个文件（都在同一个剧本文件夹里）：
 
-    Story/Story_Milira.json
+    Story/packs/tianjiang/pack.json     ← 剧本的「封面」：编号、名字、要哪个种族
+    Story/packs/tianjiang/story.json    ← 剧本的「正文」：所有对话和分支
 
-这是一个纯文本文件，用记事本就能打开（推荐 Notepad++ 或 VS Code，
+`Story/packs/` 下面一个文件夹就是一部剧本。想加新剧本，就复制整个
+`tianjiang/` 文件夹改个名，再改里面两个 json 的 id。
+
+这两个都是纯文本文件，用记事本就能打开（推荐 Notepad++ 或 VS Code，
 因为它们会帮你标出括号配对，不容易改错）。
 
 改完之后 **直接进游戏就能生效**，不需要重新编译、不需要重启游戏
 （退出到主菜单再进，或者直接读档都行）。
 
+改完记得跑一次自检，它会告诉你哪里写错了（比进游戏试快得多）：
+
+    & "E:\pytools\Python312\python.exe" tools\check_story.py
+
 
 ───────────────────────────────────────────────────────────────────────
- 一、整个文件的结构
+ 一、两个文件各管什么
 ───────────────────────────────────────────────────────────────────────
+
+【pack.json】剧本的封面信息，框架靠它把剧本列出来：
 
 {
-  "id": "milira_main",          ← 剧本内部编号，别改
-  "title": "银翼之下",          ← 剧本名字，随便写
-  "raceDefName": "Milira_Race", ← 目标种族的内部名（米莉拉就是这个，别改）
-  "startNode": "prologue_1",    ← 从哪个节点开始（写节点的 id）
+  "id": "tianjiang",              ← 剧本编号，全局唯一，发布后别改（存档按它分桶）
+  "name": "天降之物",              ← 剧本名，显示给玩家
+  "subtitle": "...",              ← 一句话副标题
+  "description": "...",           ← 简介
+  "scenarioDefName": "TianJiang", ← 对应哪个开局场景（Defs/Scenarios 里的 defName）
+  "story": "story.json",          ← 正文文件名
+  "requiredMods": ["Ancot.MiliraRace"],   ← 缺这些 mod 就隐藏这部剧本
+  "requiredRaces": ["Milira_Race"],       ← 缺这些种族就隐藏这部剧本
+  "author": "dun1344",
+  "version": "0.1.0"
+}
+
+  以 `_note` 开头的字段是写给人看的注释，解析器直接忽略，随便加。
+
+【story.json】正文：
+
+{
+  "id": "tianjiang",            ← 必须跟 pack.json 的 id 一致
+  "title": "天降之物",           ← 标题
+  "raceDefName": "Milira_Race", ← 主角种族（写种族 Def 的内部名）
+  "startNode": "meet_1",        ← 正式剧情从哪个节点开始
+  "prologueStart": "pro_01",    ← 序章从哪个节点开始（有的话）
 
   "nodes": {                    ← 所有对话节点都放这里
     "节点id": { ... },
@@ -33,15 +61,17 @@
   ]
 }
 
+  正文里可以写 {主角} 和 {女主}，游戏里会自动替换成他们的真名。
+
 
 ───────────────────────────────────────────────────────────────────────
  二、怎么写一句话（一个节点）
 ───────────────────────────────────────────────────────────────────────
 
-"prologue_1": {
+"pro_01": {
   "speaker": "旁白",
   "text": "降落舱的余温还没散尽。\n\n你看着这片陌生的大地。",
-  "next": "prologue_2"
+  "next": "pro_02"
 }
 
   speaker  = 说话人的名字。留空或写"旁白"就不显示名字栏
@@ -96,7 +126,8 @@
   │ killCount    │ 殖民者累计击杀达到 N。value = 数量            │
   │ itemCount    │ 地图上某物达到 N 个。value = 数量，            │
   │              │   还要写 "defName": "Steel" 之类指定是什么物  │
-  │ hasMiliraPawn│ 殖民地里有了米莉拉。不需要 value             │
+  │ hasMiliraPawn│ 殖民地里有了指定种族。不写 defName 就是米莉拉 │
+│              │   写 "defName": "Milira_Race" 可指定别的种族   │
   └──────────────┴─────────────────────────────────────────────┘
 
   ⚠ 每个里程碑只会触发一次。触发过的会记在存档里，读档也不会重来。
@@ -106,31 +137,56 @@
 
 
 ───────────────────────────────────────────────────────────────────────
- 五、加背景图和立绘（可选）
+ 五、加背景图、立绘和表情差分（可选）
 ───────────────────────────────────────────────────────────────────────
 
-在节点里加这两个字段：
+在节点里加这几个字段：
 
 "chapter1": {
   "speaker": "米莉拉",
   "text": "……",
   "background": "Story/bg_night",
-  "portrait": "Story/milira_normal",
+  "portrait": "Story/heroine_sailin",
+  "expression": "smile",
   "next": "chapter2"
 }
 
   路径是相对于 mod 的 Textures 文件夹，**不带 .png 后缀**。
-  比如 "Story/milira_normal" 对应
-      Textures/Story/milira_normal.png
+  比如 "Story/bg_night" 对应
+      Textures/Story/bg_night.png
+
+  portrait    = 立绘的底图（也就是 normal 表情那张）
+  expression  = 这**一句**用什么表情，省略就等于 normal
+
+  表情不是单独一批图，是「底图 + 后缀」：
+      portrait "Story/heroine_sailin" + expression "smile"
+      → Textures/Story/heroine_sailin_smile.png
+      portrait "Story/heroine_sailin"（不写 expression）
+      → Textures/Story/heroine_sailin.png
+
+  能用的表情词只有这 12 个（写别的会一直回退底图）：
+      normal  smile  happy  shy  sad   cry
+      angry   annoyed  surprise  serious  pain  tired
 
   正确尺寸建议：
     背景  1920x1080（铺满屏幕，会自动裁切填满）
-    立绘  800x1200 左右的竖图，PNG 透明背景
+    立绘  1080x1440 的竖图，PNG 透明背景
+    差分  必须和底图**同尺寸同构图**，只改五官
 
-  ⚠ 图不存在不会报错崩溃，只是那块留黑。所以可以先把流程跑通，
-    再慢慢补美术资源。
+  ⚠ 图不存在不会报错崩溃：
+      背景/CG 缺 → 那一屏纯黑
+      底图缺     → 人不显示（差分跟着一起失效）
+      差分缺     → 自动回退底图，人还在，只是表情不对
+    所以可以先把流程跑通，再一张张补美术资源，任何时候都不卡进度。
 
   ⚠ 文件夹名必须叫 Textures（首字母大写 T，复数 s），这是 RimWorld 的硬规定。
+  ⚠ Textures 下面剧情图统一放 Story/ 里，这个前缀和 json 里的路径是字面对应的。
+
+  别自己数还缺几张图，让脚本数：
+
+    & "E:\pytools\Python312\python.exe" tools\art_checklist.py
+
+  它会生成 docs/美术需求清单.md，缺哪些、每个表情出现几次，都在里面。
 
 
 ───────────────────────────────────────────────────────────────────────
@@ -150,16 +206,32 @@
 
 
 ───────────────────────────────────────────────────────────────────────
- 七、这份骨架现在能跑什么
+ 七、现在有哪几部剧本
 ───────────────────────────────────────────────────────────────────────
 
-现有的剧情是一条最简验证线：
+只有一部：
 
-  开局 → 弹一封「银翼之下」的信
-       → 点「推迟」→ 信挂在右边，游戏照常跑
-       → 点「继续」→ 游戏暂停 + 黑屏渐变 → 米莉拉出场的三段对话
-                    → 一个二选一分支 → 两条分支各自的收尾
+    Story/packs/tianjiang/     《天降之物》
+    序章 49 节点 → 相遇（7）→ 救援分歧：留在地上 / 带回去照顾（4）
+    → 四幕主线（act1~act4，共 51 节点，中间 5 个选择点）
+    → 最终抉择 → 3 条结局线（BE1 / BE2 / GE，共 23 节点）
+    总计 134 节点。
 
-这条线是为了验证整条技术链路通不通。确认能跑了，
-就把你自己的剧本内容填进 nodes / milestones 里。
+它的主角种族是米莉拉（需要订阅 Ancot.MiliraRace），所以玩家没装米莉拉时，
+这部剧本会在选剧本列表里自动隐藏 —— 这是 pack.json 里 requiredRaces 在起作用。
+
+【想加一部新剧本】
+
+1. 复制整个 `Story/packs/tianjiang/` 文件夹，改名成新的剧本 id（比如说 `mypack`）
+2. 改 `pack.json`：`id` 改成 `mypack`、`name`/`subtitle`/`description` 写新的、
+   `requiredMods`/`requiredRaces` 改成新剧本要的
+3. 改 `story.json`：`id` 改成 `mypack`、把 nodes / milestones 换成新内容
+4. 给新剧本做一个开局场景 `Defs/Scenarios/*.xml`，`defName` 填进 `pack.json` 的
+   `scenarioDefName`
+5. 跑 `tools/check_story.py` 自检
+
+**不用改 C#、不用重新编译。** 框架扫 `Story/packs/*/` 自动发现剧本。
+
+⚠ 剧本 id 发布后绝对不能改 —— 存档里存的就是它。
+
 ═══════════════════════════════════════════════════════════════════════

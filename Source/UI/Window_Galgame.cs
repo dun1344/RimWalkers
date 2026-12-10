@@ -399,14 +399,13 @@ namespace RimWalkers.UI
                 }
             }
 
+            // ★ 立绘（2026-12-10 起走表情差分）
+            //   拼路径（底图 + "_" + 表情）、找图、缺图回退底图、
+            //   日志去重，全部交给 StoryPortrait —— 窗口只负责"画"。
+            //   这里不再自己报缺图日志，否则会和 StoryPortrait 的 dedupe 两套并存、重复刷屏。
             if (!string.IsNullOrEmpty(node.portrait))
             {
-                portraitTex = ContentFinder<Texture2D>.Get(node.portrait, false);
-                if (portraitTex == null && !warnedPaths.Contains("pf:" + node.portrait))
-                {
-                    warnedPaths.Add("pf:" + node.portrait);
-                    Log.Message("[RimWalkers] 立绘缺失（不影响运行）：" + node.portrait);
-                }
+                portraitTex = StoryPortrait.Load(node.portrait, node.expression);
             }
         }
 

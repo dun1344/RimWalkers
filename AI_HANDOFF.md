@@ -41,7 +41,7 @@ Assets 层（全在 mod 目录，无需编译）
   Defs/LetterDefs/ThoughtDefs/ 自定义信件、剧情好感记忆
   Patches/                     关掉会抢镜头的原版事件
   Story/packs/<id>/            剧本包（见下）
-  Textures/Story/              背景与立绘（目前缺失，缺图只黑屏不崩）
+  Textures/Story/              背景 / CG / 立绘 + 表情差分（目前全缺；缺图只黑屏不崩）
 
 代码层（Source/，约 9000 行）
   Story/StoryData.cs           节点/里程碑/条件的数据模型 + JSON 解析入口
@@ -53,6 +53,7 @@ Assets 层（全在 mod 目录，无需编译）
   Story/StoryLetter.cs         信封的「继续 / 推迟」
   Story/StoryCutscene.cs       折跃入场演出（运镜 + 特效 + 生成）
   Story/StoryVars.cs           占位符替换（{主角} / {女主} / …）
+  Story/StoryPortrait.cs       立绘 + 表情差分：路径拼接、缺图回退、日志去重
   Story/StoryOpinion.cs        好感度接管
   Story/CharacterSpawner.cs    ★ 女主生成与「外观钉死」（反射改 HAR 的 addonVariants）
   Story/StoryHarmony.cs        Harmony 入口
@@ -71,6 +72,25 @@ Story/packs/tianjiang/
 - `id` 是**存档里的键**，发布后不可改。
 - `scenarioDefName` 必须与 `Defs/Scenarios/` 里某个 ScenarioDef 的 `defName` 一致——玩家在「选择剧本」里选的就是它。
 - `Story/Story_Milira.json` 仍在，仅作旧路径回退，**不要再往里写新内容**。
+
+### 贴图与表情差分
+
+节点里三个字段：`background` / `portrait` / `expression`。
+
+```text
+background  "Story/bg_tianjiang_night"     → Textures/Story/bg_tianjiang_night.png
+portrait    "Story/heroine_sailin"         → Textures/Story/heroine_sailin.png        （= normal）
+portrait +  expression "smile"             → Textures/Story/heroine_sailin_smile.png
+```
+
+- **底图即 `normal`**：不写 `expression` 就读底图。所以差分是**纯增量**，一部剧本可以一张差分都没有也能跑。
+- 回退链：差分缺 → 底图（日志一行，不报错）；底图缺 → 不画人（日志一行）。
+- 合法表情词在 `Source/Story/StoryPortrait.cs` 的 `KNOWN_EXPRESSIONS`（12 个），
+  与 `tools/check_story.py` 里的同名集合**必须逐字一致**，加新表情两边一起改。
+- 命名全小写 `a-z0-9_`（与 `Textures/` 下物品贴图的 PascalCase 规矩**不同**），
+  因为表情词要参与路径拼接。
+- 哪张图缺、缺几张，**别手数**：`python tools/art_checklist.py` 生成 `docs/美术需求清单.md`。
+- 尺寸：背景/CG 1920×1080；立绘与差分都是 1080×1440，**差分必须与底图同尺寸同构图**。
 
 ---
 
@@ -108,6 +128,9 @@ bash tools/build.sh --deploy   # 顺便拷进 Assemblies/
 python tools/check_story.py
 python tools/check_story.py --path Story/packs/tianjiang/story.json
 python tools/check_story.py --strict     # 警告也算失败
+
+# 美术贴图需求：从 JSON 反推要画哪些图，写 docs/美术需求清单.md
+python tools/art_checklist.py            # 加 --missing 只列还没画的路径
 ```
 
 > 本机可用的解释器在 `E:\pytools\Python312\python.exe`（**不在 PATH**）；
@@ -127,8 +150,10 @@ python tools/check_story.py --strict     # 警告也算失败
    存档一次后组件块应出现 `saveVersion` / `currentPackId` / `packs`，旧字段消失。
 2. **缺 `requiredMods` 时置灰提示**：`StoryPack.requiredMods` / `requiredRaces` 已解析、未使用。
 3. **第二个剧本落地**：用真实新剧本跑一遍，暴露「只想了米莉拉」的假设（贴图路径、角色生成、种族 Def）。
-4. **美术资源**：背景 4 张 + 女主立绘 1 张。
-5. 剧情本身还很短（前传 49 句 + 相遇 6 句），**继续写 JSON**。
+4. **美术资源**：共 23 张 —— 背景 6 + CG 6 + 女主立绘底图 1 + 表情差分 10。
+   清单见 `docs/美术需求清单.md`（由 `tools/art_checklist.py` 从 JSON 反推生成，别手改）。
+   交付优先级：底图（能玩）→ 背景（场景复用最高）→ 差分（能看）→ CG（一次性演出）。
+5. 剧情密度不均衡：前传 49 节点、相遇 7、救援分歧 4、四幕主线 51、结局线 23；**继续写 JSON**。
 
 ---
 

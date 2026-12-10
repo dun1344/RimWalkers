@@ -161,6 +161,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wild",
       "portrait": "Story/heroine_sailin",
+      "expression": "serious",
       "text": "在硝烟弥漫的天空中，一位宛如神迹般美丽的小姐，正收回某种奇异的装置，凌空悬浮而下。",
       "next": "pro_21"
     },
@@ -168,6 +169,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wild",
       "portrait": "Story/heroine_sailin",
+      "expression": "serious",
       "text": "那头标志性的紫罗兰色长发，以及脑后流转着冷冽微光的光环——就像书上描绘的天使，却又透着一股生人勿近的冰冷质感。",
       "next": "pro_22"
     },
@@ -175,6 +177,7 @@
       "speaker": "？？？",
       "background": "Story/bg_tianjiang_wild",
       "portrait": "Story/heroine_sailin",
+      "expression": "annoyed",
       "text": "真倒霉……刚溜出来透个风就碰上这种麻烦事。",
       "next": "pro_23"
     },
@@ -182,6 +185,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wild",
       "portrait": "Story/heroine_sailin",
+      "expression": "annoyed",
       "text": "少女微微蹙着眉，居高临下地看着跌坐在地的我，语气里满是不耐烦与嫌弃。",
       "next": "pro_24"
     },
@@ -189,6 +193,7 @@
       "speaker": "？？？",
       "background": "Story/bg_tianjiang_wild",
       "portrait": "Story/heroine_sailin",
+      "expression": "annoyed",
       "text": "喂，你家里的大人呢？卡利多的巡逻队最近一直在清查地表，如果让上面知道我私自跑下来还救了个地表人，绝对会被禁足一个月的……赶紧回家去吧，我可没闲工夫保护你。",
       "next": "pro_25"
     },
@@ -196,6 +201,7 @@
       "speaker": "{主角}",
       "background": "Story/bg_tianjiang_wild",
       "portrait": "Story/heroine_sailin",
+      "expression": "normal",
       "text": "那个……姐姐？请问你叫什么名字？",
       "next": "pro_26"
     },
@@ -203,6 +209,7 @@
       "speaker": "{女主}",
       "background": "Story/bg_tianjiang_wild",
       "portrait": "Story/heroine_sailin",
+      "expression": "annoyed",
       "text": "名字？告诉你了你也记不住。我们这辈子大概也只会见这么一面了，短命种。",
       "next": "pro_27"
     },
@@ -210,6 +217,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wild",
       "portrait": "Story/heroine_sailin",
+      "expression": "annoyed",
       "text": "她转过身，背对着我摆了摆手：",
       "next": "pro_28"
     },
@@ -217,6 +225,7 @@
       "speaker": "{女主}",
       "background": "Story/bg_tianjiang_wild",
       "portrait": "Story/heroine_sailin",
+      "expression": "annoyed",
       "text": "现在地表到处都在闹兽灾，天羽教会的耳目也到处都是。除非你活腻了想把自己的短命人生喂给野兽……否则，就趁早滚回你们的窝里去。",
       "next": "pro_29"
     },
@@ -362,6 +371,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wing",
       "portrait": "Story/heroine_sailin",
+      "expression": "pain",
       "text": "山坳里趴着一个人。\n\n她的背上有一对收拢的翼——不是金属做的，而是某种会呼吸的东西，边缘泛着极淡的光。翼膜破了，几根羽骨的断口翻开在夜风里。",
       "next": "meet_4"
     },
@@ -369,6 +379,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wing",
       "portrait": "Story/heroine_sailin",
+      "expression": "pain",
       "text": "{主角}走近的时候，她动了一下。\n\n一只手撑着地，抬起头来。那张脸很年轻，也很脏，左颊被擦掉了一整片皮。她看着{主角}，眼睛里先亮了一下，然后迅速暗下去，变成一种防备。",
       "next": "meet_5"
     },
@@ -376,6 +387,7 @@
       "speaker": "{女主}",
       "background": "Story/bg_tianjiang_wing",
       "portrait": "Story/heroine_sailin",
+      "expression": "pain",
       "text": "……别过来。\n\n（她的嗓子哑得厉害，说到一半咳了一声，翼尖本能地往下收，像是给自己盖了层被子。）\n\n你是地上的人？还是他们派来的？",
       "next": "meet_6"
     },
@@ -383,6 +395,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wing",
       "portrait": "Story/heroine_sailin",
+      "expression": "pain",
       "text": "她身上的东西{主角}都认得——那些装备太完整、太新，不像是从天上摔下来的人该有的样子。\n\n它们在夜色里泛着同一种冷色的光，像是她自己带下来的另一小片天空。",
       "next": "meet_choice"
     },
@@ -390,6 +403,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wing",
       "portrait": "Story/heroine_sailin",
+      "expression": "pain",
       "text": "她在等{主角}回答。\n\n而且，如果{主角}不回答，她好像也撑不了多久了。",
       "choices": [
         {
@@ -406,6 +420,7 @@
       "speaker": "{女主}",
       "background": "Story/bg_tianjiang_wing",
       "portrait": "Story/heroine_sailin",
+      "expression": "normal",
       "text": "……你的地方。\n\n她重复了一遍，语气很奇怪，分辨不出是失望还是松了口气。\n\n好。那我就没有踩到谁的地盘——我只是掉在了上面。",
       "next": "route_ground_2"
     },
@@ -413,6 +428,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wing",
       "portrait": "Story/heroine_sailin",
+      "expression": "pain",
       "text": "她说完这句话，撑地的那只手放开，整个人朝旁边倒了过去。翅膀砸在地上，扬起一点土。",
       "next": "act1_01"
     },
@@ -420,6 +436,7 @@
       "speaker": "{女主}",
       "background": "Story/bg_tianjiang_wing",
       "portrait": "Story/heroine_sailin",
+      "expression": "surprise",
       "text": "……\n\n她张了张嘴，没说出话来。喉咙动了一下，眼睛里那层防备裂开一条缝。\n\n你是第一个先问我疼不疼的人。",
       "next": "route_care_2"
     },
@@ -427,6 +444,7 @@
       "speaker": "旁白",
       "background": "Story/bg_tianjiang_wing",
       "portrait": "Story/heroine_sailin",
+      "expression": "smile",
       "text": "她笑了一下，很短，然后就笑不动了。\n\n人往旁边歪过去的时候，翅膀还努力地往回收了收，像是不想占太多地方。",
       "next": "act1_01"
     },
@@ -447,6 +465,7 @@
       "background": "Story/bg_tianjiang_cabin",
       "text": "……短命种。\n\n她睁开眼的第一句话，还是那个称呼，声音却轻得像要散掉。",
       "portrait": "Story/heroine_sailin",
+      "expression": "tired",
       "next": "act1_04"
     },
     "act1_04": {
@@ -501,6 +520,7 @@
       "background": "Story/bg_tianjiang_cabin",
       "text": "……你就不怕我是来害你们的？\n\n她突然问。",
       "portrait": "Story/heroine_sailin",
+      "expression": "surprise",
       "next": "act1_cure_04"
     },
     "act1_cure_04": {
@@ -520,6 +540,7 @@
       "background": "Story/bg_tianjiang_cabin",
       "text": "她猛地抬头，那双紫罗兰色的眼睛定定地望过来。",
       "portrait": "Story/heroine_sailin",
+      "expression": "surprise",
       "next": "act1_07"
     },
     "act1_07": {
@@ -527,6 +548,7 @@
       "background": "Story/bg_tianjiang_cabin",
       "text": "……所以，你就是那个「短命种」。\n\n她的声音抖了一下，又很快压下去。\n\n你知不知道，卡利多已经下令清洗整个地表。你逃不掉的。",
       "portrait": "Story/heroine_sailin",
+      "expression": "serious",
       "next": "act1_end"
     },
     "act1_end": {
@@ -546,6 +568,7 @@
       "background": "Story/bg_tianjiang_wild",
       "text": "……这就是地表的食物？\n\n她皱着眉咬下一口烤玉米派，耳尖却慢慢红了。\n\n也、也不是不能吃。",
       "portrait": "Story/heroine_sailin",
+      "expression": "shy",
       "next": "act2_03"
     },
     "act2_03": {
@@ -571,6 +594,7 @@
       "background": "Story/bg_tianjiang_wild",
       "text": "……他们的目标是我。\n\n塞琳的声音很轻，却异常冷静。\n\n只要我还在这里，你们都会被卷进来。",
       "portrait": "Story/heroine_sailin",
+      "expression": "serious",
       "next": "act2_07"
     },
     "act2_07": {
@@ -596,6 +620,7 @@
       "background": "Story/bg_tianjiang_wild",
       "text": "在山坳尽头，他看见了她。\n\n她湿透了，翅膀在雨里重得抬不起来，却还在往远处走。",
       "portrait": "Story/heroine_sailin",
+      "expression": "sad",
       "next": "act2_rain_03"
     },
     "act2_rain_03": {
@@ -609,6 +634,7 @@
       "background": "Story/bg_tianjiang_wild",
       "text": "放开我！\n\n她挣扎着，声音里全是雨水的凉。\n\n你根本不明白，留下来会死多少人……",
       "portrait": "Story/heroine_sailin",
+      "expression": "angry",
       "next": "act2_rain_05"
     },
     "act2_rain_05": {
@@ -669,6 +695,7 @@
       "background": "Story/bg_tianjiang_beacon",
       "text": "我体内的星核，能驱动它。\n\n她顿了顿，避开{主角}的目光。\n\n……只是要重新校准，风险很大。",
       "portrait": "Story/heroine_sailin",
+      "expression": "serious",
       "next": "act3_03"
     },
     "act3_03": {
@@ -688,6 +715,7 @@
       "background": "Story/bg_tianjiang_beacon",
       "text": "决战前夜，{主角}在塔顶找到了她。\n\n月光很薄，她一个人站在风里。",
       "portrait": "Story/heroine_sailin",
+      "expression": "sad",
       "next": "act3_night_01"
     },
     "act3_night_01": {
@@ -695,6 +723,7 @@
       "background": "Story/bg_tianjiang_night",
       "text": "……你怎么上来了。\n\n她没回头，声音被风吹散了一半。",
       "portrait": "Story/heroine_sailin",
+      "expression": "sad",
       "next": "act3_night_02"
     },
     "act3_night_02": {
@@ -708,6 +737,7 @@
       "background": "Story/bg_tianjiang_night",
       "text": "沉默了很久，她忽然从颈间解下一根羽毛，递了过来。",
       "portrait": "Story/heroine_sailin",
+      "expression": "sad",
       "next": "act3_night_04"
     },
     "act3_night_04": {
@@ -715,6 +745,7 @@
       "background": "Story/bg_tianjiang_night",
       "text": "这是……我的誓约之羽。\n\n她的声音很轻。\n\n明天，如果我回不来了，就让它替我陪着你。",
       "portrait": "Story/heroine_sailin",
+      "expression": "sad",
       "next": "act3_night_05"
     },
     "act3_night_05": {
@@ -769,6 +800,7 @@
       "background": "Story/bg_tianjiang_beacon",
       "text": "来不及了……\n\n塞琳抬头望着那道压下来的光，脸色白得吓人。",
       "portrait": "Story/heroine_sailin",
+      "expression": "surprise",
       "next": "act4_03"
     },
     "act4_03": {
@@ -849,6 +881,7 @@
       "background": "Story/bg_tianjiang_beacon",
       "text": "我已经让你找了十年……\n\n她含着泪，微笑着摇头。\n\n这一次，不能再让你为我死了。",
       "portrait": "Story/heroine_sailin",
+      "expression": "cry",
       "next": "be2_02"
     },
     "be2_02": {
@@ -892,6 +925,7 @@
       "background": "Story/bg_tianjiang_beacon",
       "text": "……好。\n\n她把手放了上去。",
       "portrait": "Story/heroine_sailin",
+      "expression": "smile",
       "next": "ge_02"
     },
     "ge_02": {
@@ -923,6 +957,7 @@
       "background": "Story/bg_tianjiang_beacon",
       "text": "十年之约，你做到了……\n\n她傲娇又温柔地牵起{主角}的手。",
       "portrait": "Story/heroine_sailin",
+      "expression": "shy",
       "next": "ge_07"
     },
     "ge_07": {
@@ -930,6 +965,7 @@
       "background": "Story/bg_tianjiang_beacon",
       "text": "那本小姐的下半辈子，就罚你一直陪着我了，笨蛋。",
       "portrait": "Story/heroine_sailin",
+      "expression": "shy",
       "next": "ge_end"
     },
     "ge_end": {
