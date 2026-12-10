@@ -192,9 +192,28 @@ python tools/art_checklist.py            # 加 --missing 只列还没画的路�
 
 ## 8. 本轮交叉审查与实机验收（基线 54d3b79）
 
-本次修改的是源码。当前环境缺少游戏程序集和编译器，仓库内 DLL 仍是基线版本。测试前在本机用 `bash tools/build.sh --deploy` 生成新 DLL 并彻底重启游戏。请留意编译错误和日志中的 `[RimWalkers]`。通过实机验收后再提交新 DLL。
+**状态：已审查、已合并、已实机验收（2026-12-10）。** 合并提交 `fe738ed`（`fix/story-pack-binding` → `rimworld`），
+仓库内 DLL 已更新为 99840 字节（21 个源文件）。分支在合并前补了一个提交 `78296a9`：
+`StoryPackRegistry.Scan` 拆成 `Scan`/`ScanCore`（整轮走完才置 `scanned`，单个坏包 catch 后跳过），
+`ScenarioAvailability` 改成按 `(Scenario, Page)` 完整签名取 `BeginScenarioConfiguration`。
 
-- **普通开局与第二剧本**：新建原版殖民地，确保不播前传、不接管社交。另用独立 ScenarioDef 和不含 TianJiang_Hero 的最小剧本测试前传与普通里程碑。角色生成动作 `spawnHeroine` 仍是塞琳专用，第二剧本测试先不调用。选择页与游戏内均通过 Scenario 对象查找定义，需确认 1.7 新开局是否复制该对象。
+审查时用 IL 探针在本机游戏程序集（`Assembly-CSharp.dll`，1.7.9833.26819）上核过三件事：
+`BeginScenarioConfiguration(Scenario, Page)` 是 **public static 两参数**；调用方是
+`Page_SelectScenario.CanDoNext` / `Page_ScenarioEditor.CanDoNext`；`ScenarioLister.AllScenarios`
+的迭代器**不调用 `CopyForEditing`**、直接 yield `ScenarioDef.scenario`，`BeginScenarioConfiguration`
+里是 `Current.Game.Scenario = scen` 直接赋值 —— 所以 `ReferenceEquals(def.scenario, Find.Scenario)`
+对新开局成立，**原第 197 行「需确认 1.7 新开局是否复制该对象」这条已确认：不复制。**
+
+实机日志证据（`...\Logs\Player.log`）：新局 `剧本加载成功：天降之物（134 个节点，4 个里程碑，来源 tianjiang）`
+→ 前传 `pro_01` 播放完毕；读旧档 `旧存档进度已迁移到分桶结构：剧本 'tianjiang'，当前节点 'pro_49'，已触发里程碑 1 个`
+且未重播前传。
+
+⚠️ **v2 存档不能回退到旧 DLL**：旧代码读 `storyId`，v2 档里没有 → 进度显示未开始，再存一次就真丢。
+要回退旧版，先用原始存档副本。
+
+仍待实测的项目见下面列表；已知问题（剧本编辑器副本绕过依赖拦截、已播前传的污染档不自动清理）记录在 `docs/进度备忘.md`。
+
+- **普通开局与第二剧本**：新建原版殖民地，确保不播前传、不接管社交。另用独立 ScenarioDef 和不含 TianJiang_Hero 的最小剧本测试前传与普通里程碑。角色生成动作 `spawnHeroine` 仍是塞琳专用，第二剧本测试先不调用。选择页与游戏内均通过 Scenario 对象查找定义；1.7 新开局**不复制**该对象（已用 IL 核实）。
 - **缺依赖**：分别禁用 Milira、配置不存在的 requiredRaces，确认剧本标灰、点击下一步提示具体缺项，其他开局可玩。检查 `ScenarioAvailability` 是否找到 `Page_SelectScenario.BeginScenarioConfiguration`。缺包读档应保留进度和待处理信件，仅提示一次；恢复后重新读档应可继续。
 - **存档**：新局首次保存就应有 saveVersion=2。用旧档副本迁移、另存再读，检查 pro_49、m_meteor、已发信和好感不重复。v2 缺原包时不能切换到别的包。可选字段 legacySingleFile 仅用于旧单文件安装，成功读到正式包后关闭。v2 不写回 v1 字段，回退旧版请使用原始存档副本。
 - **跨局与预览**：同一进程先读损坏包再读正常档，确认失败不跨局。普通开局预览后应无正式绑定。旧版普通开局如果只留空的 tianjiang 桶，不应播放前传。
