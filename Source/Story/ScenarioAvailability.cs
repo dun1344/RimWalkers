@@ -10,10 +10,13 @@ namespace RimWalkers.Story
         internal static void Install(Harmony harmony)
         {
             // 在原生入口检查实际选中的 Scenario，此时 Find.Scenario 可能还是上一局。
+            // 真实签名是 BeginScenarioConfiguration(Scenario, Page)：
+            // 按完整签名取方法，避免将来出现重载时取到别的那一个。
             var page = AccessTools.TypeByName("RimWorld.Page_SelectScenario");
-            var begin = page == null ? null : AccessTools.Method(page, "BeginScenarioConfiguration");
-            if (begin == null || begin.GetParameters().Length == 0
-                || begin.GetParameters()[0].ParameterType != typeof(Scenario))
+            var begin = page == null ? null
+                : AccessTools.Method(page, "BeginScenarioConfiguration",
+                    new[] { typeof(Scenario), typeof(Page) });
+            if (begin == null)
             {
                 Log.Error("[RimWalkers] 未找到剧本配置入口，缺前置时仅在载入剧情时拦截。");
                 return;

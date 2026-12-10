@@ -98,10 +98,27 @@ namespace RimWalkers.Story
             Scan();
         }
 
-        /// <summary>真正的扫描逻辑</summary>
+        /// <summary>
+        /// 扫描入口：只有整轮扫描正常走完才标记「已扫描」。
+        /// 中途抛异常时 scanned 保持 false，下次访问会重试，避免列表永久停在半截。
+        /// </summary>
         private static void Scan()
         {
+            try
+            {
+                ScanCore();
+            }
+            catch (System.Exception ex)
+            {
+                Log.Error("[RimWalkers] 扫描剧本包时出错，本次结果不缓存：\n" + ex);
+                return;
+            }
             scanned = true;
+        }
+
+        /// <summary>真正的扫描逻辑</summary>
+        private static void ScanCore()
+        {
             packs = new List<StoryPack>();
 
             string modRoot = StoryLoader.GetModRootDir();
@@ -141,7 +158,18 @@ namespace RimWalkers.Story
 
             for (int i = 0; i < subDirs.Length; i++)
             {
-                StoryPack pack = LoadOne(subDirs[i]);
+                StoryPack pack;
+                try
+                {
+                    pack = LoadOne(subDirs[i]);
+                }
+                catch (System.Exception ex)
+                {
+                    // 一个坏包不该让后面的包全部消失
+                    Log.Error("[RimWalkers] 剧本包读取异常，已跳过：" + subDirs[i]
+                        + "\n" + ex);
+                    continue;
+                }
                 if (pack == null) continue;
 
                 // id 重复时保留先扫到的那个，后面的跳过并警告
