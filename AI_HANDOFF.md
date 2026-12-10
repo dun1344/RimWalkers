@@ -14,7 +14,7 @@
 - 当前只上线一部剧本：**《天降之物》**，种族是米莉拉（Milira Race），neta 同名番剧。
 - 长期定位：**让玩家在 RimWorld 里和自己喜欢的创意工坊种族谈恋爱**（不限作者），并在 RimWorld 的底层框架上拓展玩法。
 - 代码完成度：多剧本读取 ✅ / 存档按剧本分桶 + 旧档迁移 ✅ / 种族依赖降为剧本级 ✅。
-  未完成：缺前置 mod 时置灰、第二个剧本、美术资源。
+  本分支已修改缺前置的选择页提示和运行时拦截，等待编译与实机验证。第二个剧本和美术资源仍待完成。
 
 ---
 
@@ -48,7 +48,7 @@ Assets 层（全在 mod 目录，无需编译）
   Story/MiniJson.cs            自研极简 JSON 解析器（零依赖）
   Story/StoryPack.cs           剧本包元数据（pack.json）
   Story/StoryPackRegistry.cs   扫 Story/packs/*/pack.json，去重排序，坏包跳过
-  Story/StoryLoader.cs         找剧本：ScenarioDef 匹配 → 单包兜底 → 旧路径回退
+  Story/StoryLoader.cs         已绑定按 currentPackId；新局查 ScenarioDef；旧单文件仅限兼容模式
   Story/StoryProgress.cs       ★ GameComponent：每 0.5 秒检查里程碑；存档结构在这里
   Story/StoryLetter.cs         信封的「继续 / 推迟」
   Story/StoryCutscene.cs       折跃入场演出（运镜 + 特效 + 生成）
@@ -148,7 +148,7 @@ python tools/art_checklist.py            # 加 --missing 只列还没画的路�
 
 1. **实机验证旧存档迁移**（只有原作者能进游戏）：旧档进得去、剧情停在 `pro_49`、里程碑不重弹；
    存档一次后组件块应出现 `saveVersion` / `currentPackId` / `packs`，旧字段消失。
-2. **缺 `requiredMods` 时置灰提示**：`StoryPack.requiredMods` / `requiredRaces` 已解析、未使用。
+2. **验证缺前置拦截**：见下方第 8 节，尤其检查 1.7 选择页补丁。
 3. **第二个剧本落地**：用真实新剧本跑一遍，暴露「只想了米莉拉」的假设（贴图路径、角色生成、种族 Def）。
 4. **美术资源**：共 23 张 —— 背景 6 + CG 6 + 女主立绘底图 1 + 表情差分 10。
    清单见 `docs/美术需求清单.md`（由 `tools/art_checklist.py` 从 JSON 反推生成，别手改）。
@@ -190,12 +190,14 @@ python tools/art_checklist.py            # 加 --missing 只列还没画的路�
 
 ---
 
-## 8. 如果你是被叫来「读这个仓库并给建议」的模型
+## 8. 本轮交叉审查与实机验收（基线 54d3b79）
 
-请重点看这三件事，其余可以略读：
+本次修改的是源码。当前环境缺少游戏程序集和编译器，仓库内 DLL 仍是基线版本。测试前在本机用 `bash tools/build.sh --deploy` 生成新 DLL 并彻底重启游戏。请留意编译错误和日志中的 `[RimWalkers]`。通过实机验收后再提交新 DLL。
 
-1. `StoryProgress.cs` 的 `ExposeData` + `MigrateFromV1`：存档兼容是否还有漏洞（尤其「老档 → 新档 → 再降级回旧版 mod」这种往返场景）。
-2. `StoryLoader.LoadMainStoryInternal` 的三级查找：ScenarioDef 匹配失败时的兜底是否会误读别的剧本。
-3. `StoryPackRegistry`：`requiredMods` 未接入时，缺前置 mod 的剧本会不会在选剧本界面「能选但进不去」。
+- **普通开局与第二剧本**：新建原版殖民地，确保不播前传、不接管社交。另用独立 ScenarioDef 和不含 TianJiang_Hero 的最小剧本测试前传与普通里程碑。角色生成动作 `spawnHeroine` 仍是塞琳专用，第二剧本测试先不调用。选择页与游戏内均通过 Scenario 对象查找定义，需确认 1.7 新开局是否复制该对象。
+- **缺依赖**：分别禁用 Milira、配置不存在的 requiredRaces，确认剧本标灰、点击下一步提示具体缺项，其他开局可玩。检查 `ScenarioAvailability` 是否找到 `Page_SelectScenario.BeginScenarioConfiguration`。缺包读档应保留进度和待处理信件，仅提示一次；恢复后重新读档应可继续。
+- **存档**：新局首次保存就应有 saveVersion=2。用旧档副本迁移、另存再读，检查 pro_49、m_meteor、已发信和好感不重复。v2 缺原包时不能切换到别的包。可选字段 legacySingleFile 仅用于旧单文件安装，成功读到正式包后关闭。v2 不写回 v1 字段，回退旧版请使用原始存档副本。
+- **跨局与预览**：同一进程先读损坏包再读正常档，确认失败不跨局。普通开局预览后应无正式绑定。旧版普通开局如果只留空的 tianjiang 桶，不应播放前传。
+- **自动化**：`python -m unittest discover -s tools` 在临时目录测试多包、重复开局、重复包 id、正文 id 缺失或不匹配、单文件模式。运行 `python tools/check_story.py` 校验正式内容。Python 测试不覆盖游戏 UI 或 Scribe。
 
 **请不要建议**：把种族依赖改回硬依赖、把 `dotnet build` 换回来、把剧情硬编码进 C#、或改动 `pack.json` 的 `id`。

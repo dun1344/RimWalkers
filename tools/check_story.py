@@ -546,13 +546,13 @@ def check_pack_meta(pack_dir, scenario_names, rep):
     # scenarioDefName 必须能对到某个 ScenarioDef，否则剧本列表里选不到它
     sd = pack.get("scenarioDefName")
     if isinstance(sd, str) and sd.strip():
-        if scenario_names and sd.strip() not in scenario_names:
+        if sd.strip() not in scenario_names:
             rep.err("%s 的 scenarioDefName=%r 在 Defs/Scenarios/ 里找不到对应 "
                     "<defName>，玩家在剧本列表里选不到这部剧本。" % (where, sd.strip()))
     return story_path, pack
 
 
-def check_story_file(path, rep):
+def check_story_file(path, rep, pack_id=None):
     """对单个 story.json 跑全部内容检查。"""
     d = load(path, rep)
     if d is None:
@@ -560,6 +560,9 @@ def check_story_file(path, rep):
     if not isinstance(d, dict):
         rep.err("根节点应该是对象 {…}，现在顶层是 %s。" % type(d).__name__)
         return
+    if pack_id is not None and d.get("id") != pack_id:
+        rep.err("%s 的正文 id=%r 与剧本包 id=%r 不一致，无法安全绑定存档。"
+                % (path, d.get("id"), pack_id))
     check_top(d, rep)
     check_nodes(d, rep)
     check_milestones(d, d.get("nodes"), rep)
@@ -588,25 +591,26 @@ def main():
         else:
             print("遍历剧本包 %d 个：" % len(pack_dirs))
             scenario_names = _scenario_defnames()
-            seen_ids = {}
+            bindings = {"id": {}, "scenarioDefName": {}}
             for pack_dir in pack_dirs:
                 print()
                 print("── %s" % os.path.relpath(pack_dir, MOD_ROOT).replace(os.sep, "/"))
                 story_path, pack = check_pack_meta(pack_dir, scenario_names, rep)
-                # id 全局唯一（和 StoryPackRegistry 一样，大小写不敏感）
-                if pack is not None:
-                    pid = pack.get("id")
-                    if isinstance(pid, str) and pid.strip():
-                        key = pid.strip().lower()
-                        if key in seen_ids:
-                            rep.err("pack id=%r 重复了（与 %s）。存档按 id 记录，"
-                                    "重复会导致剧本混淆。"
-                                    % (pid.strip(),
-                                       os.path.basename(seen_ids[key]).replace(os.sep, "/")))
-                        else:
-                            seen_ids[key] = pack_dir
+                if pack is None:
+                    continue
+                for field, seen in bindings.items():
+                    value = pack.get(field)
+                    if not isinstance(value, str) or not value.strip():
+                        continue
+                    key = value.strip().lower()
+                    if key in seen:
+                        rep.err("pack %s=%r 重复绑定：%s 和 %s。"
+                                % (field, value, seen[key], os.path.basename(pack_dir)))
+                    else:
+                        seen[key] = os.path.basename(pack_dir)
                 if story_path:
-                    check_story_file(story_path, rep)
+                    pid = pack.get("id")
+                    check_story_file(story_path, rep, pid.strip() if isinstance(pid, str) else None)
 
     code = rep.dump()
     if code == 0 and args.strict and rep.warnings:

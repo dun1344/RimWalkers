@@ -60,6 +60,9 @@ namespace RimWalkers.Story
         /// <summary>这一局固定使用哪个剧本包 id。写入后不再变（游戏内不能换剧本）</summary>
         private string currentPackId = "";
 
+        // 仅真正从旧单文件进入的存档可继续使用旧稿。一旦成功加载包就清除。
+        private bool legacySingleFile;
+
         /// <summary>各剧本的进度。正常只有一个元素，见上面的分桶说明</summary>
         private List<PackProgress> packs = new List<PackProgress>();
 
@@ -136,14 +139,12 @@ namespace RimWalkers.Story
             {
                 if (packs == null) packs = new List<PackProgress>();
 
-                if (packs.Count == 1 && packs[0] != null) return packs[0];
-
                 for (int i = 0; i < packs.Count; i++)
                 {
                     PackProgress p = packs[i];
                     if (p == null) continue;
                     if (string.Equals(p.packId ?? "", currentPackId ?? "",
-                            System.StringComparison.Ordinal))
+                            System.StringComparison.OrdinalIgnoreCase))
                     {
                         return p;
                     }
@@ -153,19 +154,6 @@ namespace RimWalkers.Story
                 created.packId = currentPackId ?? "";
                 packs.Add(created);
                 return created;
-            }
-        }
-
-        /// <summary>当前正在演哪部剧本（对应 JSON 里的 id）。空 = 还没初始化</summary>
-        private string storyId
-        {
-            get { return ActivePack.packId; }
-            set
-            {
-                string id = value ?? "";
-                // currentPackId 是"这一局用哪个包"的唯一真相，先同步
-                if (!string.IsNullOrEmpty(id)) currentPackId = id;
-                ActivePack.packId = id;
             }
         }
 
@@ -417,40 +405,64 @@ namespace RimWalkers.Story
 
         // ── 对外接口 ───────────────────────────────────────────────────
 
-        /// <summary>当前剧本。第一次访问时自动从磁盘加载</summary>
+        // 每个 GameComponent 只尝试一次。读另一份存档会得到独立缓存。
+        private bool storyResolved;
+        private string loadError;
+
         public StoryData Story
         {
             get
             {
-                if (story == null)
+                if (previewActive) return StoryReadOnly;
+                if (storyResolved) return story;
+                // 社交补丁在创角、读档中也会查询 Story，不能提前锁定空结果。
+                if (Current.ProgramState != ProgramState.Playing || Scribe.mode != LoadSaveMode.Inactive)
+                    return null;
+                if (string.IsNullOrEmpty(currentPackId) && Find.Scenario == null) return null;
+
+                storyResolved = true;
+                if (IsUnusedLegacyBinding()) return null;
+
+                story = StoryLoader.Resolve(currentPackId, legacySingleFile, out loadError);
+                if (story != null)
                 {
-                    story = StoryLoader.LoadMainStory();
-                    // ★ 预览期间不写 storyId（持久化字段），只读加载剧本。
-                    //   story 字段本身不进存档，写它无害；storyId 才是 Scribe 持久化的。
-                    if (story != null && string.IsNullOrEmpty(storyId) && !previewActive)
-                    {
-                        storyId = story.id;
-                    }
+                    if (string.IsNullOrEmpty(currentPackId)) currentPackId = story.id;
+                    legacySingleFile = StoryPackRegistry.GetById(currentPackId) == null;
                 }
+                if (loadError != null) Log.Warning("[RimWalkers] " + loadError);
                 return story;
             }
         }
 
-        /// <summary>
-        /// 只读获取剧本（2026-11-11 小补丁）。与 <see cref="Story"/> 的区别：
-        /// 懒加载 story 字段但不写持久化的 storyId，供开发者预览入口在
-        /// BeginPreview 之前做节点存在检查，不污染存档。
-        /// story 字段本身不进存档，写它无害；storyId 才是 Scribe 持久化的。
-        /// </summary>
+        // 旧版社交查询可能在普通开局留下只有 id 的空桶。保留数据，避免补播前传。
+        private bool IsUnusedLegacyBinding()
+        {
+            if (currentPackId != DEFAULT_PACK_ID || prologueInited || preCutsceneInited
+                || packs.Count != 1) return false;
+            PackProgress saved = packs[0];
+            if (saved == null || saved.packId != DEFAULT_PACK_ID) return false;
+            bool hasProgress = !string.IsNullOrEmpty(saved.currentNode) || saved.visitedNodes.Count > 0
+                || saved.triggeredMilestones.Count > 0 || saved.pendingLetterMilestones.Count > 0
+                || saved.opinionAppliedNodes.Count > 0;
+            return !hasProgress && StoryLoader.GetCurrentScenarioDefName() != "TianJiang";
+        }
+
+        // 开发者在普通开局也可预览《天降之物》。预览不绑定存档或改变正式加载结果。
+        private StoryData previewStory;
+
         public StoryData StoryReadOnly
         {
             get
             {
-                if (story == null)
+                if (story != null) return story;
+                if (previewStory != null) return previewStory;
+                string error;
+                previewStory = StoryLoader.Resolve(currentPackId, legacySingleFile, out error);
+                if (previewStory == null && error == null)
                 {
-                    story = StoryLoader.LoadMainStory();
+                    previewStory = StoryLoader.LoadPack(StoryPackRegistry.GetById(DEFAULT_PACK_ID));
                 }
-                return story;
+                return previewStory;
             }
         }
 
@@ -614,15 +626,17 @@ namespace RimWalkers.Story
             if (Find.AnyPlayerHomeMap == null) return;
             if (Find.TickManager == null) return;
 
-            // ④ ★ 剧本判定：只有"当前这局玩的是天降之物剧本"才推进剧情。
-            //    不加这一条的话，玩家随便开一局（哪怕是开发者模式的快速测试）
-            //    都会收到天降之物的信封 —— 因为剧本 JSON 的内容是全局的。
-            if (!IsTianJiangScenario()) return;
-
-            // ★★★ 开发者只读预览期间：跳过一切自动剧情（前传/过渡弹窗/
-            //     折跃演出/里程碑），防止预览窗口打开时实时时钟触发抢播。
-            //     纯内存标记，退出预览即恢复，不改任何存档旗标。
             if (previewActive) return;
+            // 未绑定的普通开局保持静默。缺包时只暂停剧情，保留原进度并提示一次。
+            if (Story == null)
+            {
+                if (loadError != null)
+                {
+                    Messages.Message("[RimWalkers] 剧情已暂停。" + loadError, MessageTypeDefOf.RejectInput, false);
+                    loadError = null;
+                }
+                return;
+            }
 
             // ★★★ 开局前传：游戏一开始就自动弹 galgame 界面，不经过任何信封。
             //
@@ -1413,22 +1427,7 @@ namespace RimWalkers.Story
             }
         }
 
-        /// <summary>
-        /// ★ 判断"当前这局游戏玩的是不是天降之物剧本"。
-        ///
-        /// 【为什么必须有这个方法】
-        /// 剧本内容（Story_Milira.json）是写死在 mod 里的、全局共享的，
-        /// 但玩家可能开任何剧本的局。如果不做判定，玩家随便开一局
-        /// （包括开发者模式的快速测试）都会收到天降之物的信封 ——
-        /// 这正是用户报上来的第二个 bug。
-        ///
-        /// 【怎么判定】
-        /// 不去比对剧本 Def 的名字（ScenarioDef 的 defName 玩家可以改、
-        /// 汉化也可能动它），而是看**剧本里有没有生成 TianJiang_Hero
-        /// 这个 pawn 的那一条 ScenPart**。
-        /// 这等价于问"这个剧本是不是要求开局给一个 TianJiang_Hero"，
-        /// 只有我们的剧本会这么写，所以最可靠。
-        /// </summary>
+        /// <summary>只用于识别旧版《天降之物》开局，其他剧本直接由注册表匹配。</summary>
         public static bool IsTianJiangScenario()
         {
             // 读剧本要用 Current.Game，没游戏就直接否
@@ -1842,6 +1841,7 @@ namespace RimWalkers.Story
 
             if (packs.Count == 0 && hasLegacyData)
             {
+                legacySingleFile = string.IsNullOrEmpty(currentPackId);
                 PackProgress migrated = new PackProgress();
                 migrated.packId = string.IsNullOrEmpty(legacyStoryId)
                     ? DEFAULT_PACK_ID
@@ -1865,13 +1865,13 @@ namespace RimWalkers.Story
                     + (string.IsNullOrEmpty(migrated.currentNode) ? "(未开始)" : migrated.currentNode)
                     + "'，已触发里程碑 " + migrated.triggeredMilestones.Count + " 个");
             }
-            else if (string.IsNullOrEmpty(currentPackId) && packs.Count > 0 && packs[0] != null)
+            else if (string.IsNullOrEmpty(currentPackId) && packs.Count == 1 && packs[0] != null)
             {
                 // 已有分桶但没记住"这局用哪个"（理论上不该发生），补一下
                 currentPackId = packs[0].packId;
             }
 
-            saveVersion = SAVE_VERSION_CURRENT;
+            if (saveVersion < SAVE_VERSION_CURRENT) saveVersion = SAVE_VERSION_CURRENT;
 
             // 临时字段用完即弃，别让旧数据长期挂在内存里
             legacyTriggeredMilestones = null;
@@ -1893,11 +1893,12 @@ namespace RimWalkers.Story
             base.ExposeData();
 
             // ── 存档结构版本 ───────────────────────────────────────────
-            Scribe_Values.Look(ref saveVersion, "saveVersion", 0);
             if (Scribe.mode == LoadSaveMode.Saving && saveVersion < SAVE_VERSION_CURRENT)
             {
                 saveVersion = SAVE_VERSION_CURRENT;
             }
+
+            Scribe_Values.Look(ref saveVersion, "saveVersion", 0);
 
             // ── v1 旧字段：只在读旧档时读，绝不写回 ─────────────────────
             //   写回的话新档里会同时出现新旧两套字段，以后就有两份
@@ -1919,6 +1920,7 @@ namespace RimWalkers.Story
 
             // ── v2 分桶结构 ───────────────────────────────────────────
             Scribe_Values.Look(ref currentPackId, "currentPackId", "");
+            Scribe_Values.Look(ref legacySingleFile, "legacySingleFile", false);
             Scribe_Collections.Look(ref packs, "packs", LookMode.Deep);
 
             // ★ 开局前传的两个状态标记。

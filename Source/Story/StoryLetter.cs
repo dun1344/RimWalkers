@@ -85,6 +85,14 @@ namespace RimWalkers.Story
                     yield break;
                 }
 
+                // 旧档缺包时保留待处理信件，防止点继续后错误地结算动作和进度。
+                StoryProgress progress = Current.Game == null ? null : Current.Game.GetComponent<StoryProgress>();
+                if (progress == null || progress.Story == null || progress.IsPreviewActive)
+                {
+                    yield return base.Option_Postpone;
+                    yield break;
+                }
+
                 // ── 按钮一：继续 ──
                 DiaOption cont = new DiaOption("RimWalkers_Continue".Translate());
                 cont.action = delegate
