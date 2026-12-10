@@ -30,8 +30,8 @@
 · 游戏内美术与代码均由 AI 辅助生成，故开源于 GitHub 供同行交流学习。
 
 【怎么玩】
-1. 订阅 Harmony 与 Milira Race，两者都是硬依赖。
-2. 加载顺序：Harmony → Milira Race → 边缘行迹。
+1. 订阅 Harmony（这是唯一的框架级硬依赖）；Milira Race 是《天降之物》剧本的依赖，只玩该剧本时才需要订阅。
+2. 加载顺序：Harmony → Milira Race（若已订阅）→ 边缘行迹。
 3. 达成里程碑时会弹出原生风格的信件，点「继续」后暂停游戏、黑屏渐变切入 galgame 界面。
 
 【许可】
@@ -45,13 +45,10 @@
 
   <!-- ═══ 依赖 ═══
        modDependencies 是 1.7 的新写法（按版本区分依赖）。
-       我们只依赖 Milira 本体 + 它自己依赖的东西，不依赖它的各种扩展。 -->
+       这里只写框架级硬依赖（Harmony）。种族依赖（如 Milira Race）是
+       「剧本级」依赖，由 Story/packs/<id>/pack.json 的 requiredMods 声明，
+       只有玩对应剧本时才需要 —— 详见 docs/多剧本架构方案.md。 -->
   <modDependencies>
-    <li>
-      <packageId>Ancot.MiliraRace</packageId>
-      <displayName>Milira Race</displayName>
-      <steamWorkshopUrl>steam://url/CommunityFilePage/3256974620</steamWorkshopUrl>
-    </li>
     <!-- Harmony：用来修「选人界面按随机会把固定背景改掉」这个问题。
          游戏本体不带 0Harmony.dll，必须由这个 mod 提供。
          绝大多数 RimWorld mod 都依赖它，订阅基本是标配；
@@ -64,8 +61,10 @@
   </modDependencies>
 
   <!-- ═══ 加载顺序 ═══
-       剧情 mod 必须排在种族 mod 之后加载，否则读不到对方定义的 Def
-       （比如 Milira_Race 这个 ThingDef、Milira_Colonist 这个 PawnKindDef）。
+       剧情 mod 必须排在种族 mod 之后加载，否则读不到对方定义的 Def。
+       这里的 Ancot.MiliraRace / erdelf.HumanoidAlienRaces 若未安装会被
+       游戏静默忽略（不报红字）；安装了则保证本 mod 排在它们之后，
+       这样 Milira 相关补丁和 Def 条件加载（MayRequire）才能生效。
        Harmony 必须排在最前面 —— 我们的补丁要挂到它的 API 上。 -->
   <forceLoadAfter>
     <li>Ancot.MiliraRace</li>

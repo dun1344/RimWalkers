@@ -15,9 +15,15 @@ milestone.node）。改剧情时最常见的错误就是：
 改完剧情跑一下，比进游戏试快得多。
 
 【用法】
-    python tools/check_story.py       # 检查 Story/Story_Milira.json
-    python tools/check_story.py --path <json>    # 检查指定文件
-    python tools/check_story.py --strict         # 警告也当错误（CI / 发版前用）
+    python tools/check_story.py                 # 遍历 Story/packs/*/ 检查全部剧本
+    python tools/check_story.py --path <json>   # 只检查单个 story.json（不走 pack 元数据检查）
+    python tools/check_story.py --strict        # 警告也当错误（CI / 发版前用）
+
+【默认模式检查什么】
+    · pack.json 元数据：id / name / scenarioDefName / story 字段完整、id 全局唯一
+    · story 文件存在
+    · scenarioDefName 能对到 Defs/Scenarios/ 里的 defName（找不到说明剧本列表里选不到它）
+    · 每个 pack 的 story.json 跑一遍下方全部内容检查
 
 【退出码】
     0 = 通过（可能带警告）
@@ -40,8 +46,15 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 MOD_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PACKS_DIR = os.path.join(MOD_ROOT, "Story", "packs")
+SCENARIOS_DIR = os.path.join(MOD_ROOT, "Defs", "Scenarios")
 DEFAULT_JSON = os.path.join(MOD_ROOT, "Story", "Story_Milira.json")
 TEXTURES_DIR = os.path.join(MOD_ROOT, "Textures")
+
+# pack.json 里必填的字符串字段。id 缺失/为空会让 StoryPack.FromJson 直接作废。
+PACK_REQUIRED_STR = ("id", "name", "scenarioDefName", "story")
+# 允许为空的列表字段（空列表 = 无依赖，合法）
+PACK_LIST_FIELDS = ("requiredMods", "requiredRaces")
 
 # 与 StoryData.cs / MilestoneCondition.Evaluate() 保持一致。
 # 加新的 condition.type 时，这里和 Evaluate() 要同时改。
@@ -383,27 +396,129 @@ def check_encoding(d, rep):
                          "免得以后用脚本处理时踩坑。" % nid)
 
 
-def main():
-    ap = argparse.ArgumentParser(description="校验 RimWalkers 的剧情 JSON")
-    ap.add_argument("--path", default=DEFAULT_JSON, help="要检查的 JSON 路径")
-    ap.add_argument("--strict", action="store_true", help="把警告也当失败")
-    args = ap.parse_args()
+def _scenario_defnames():
+    """返回 Defs/Scenarios/ 下所有 .xml 里出现的 <defName>（去重）。"""
+    names = set()
+    if not os.path.isdir(SCENARIOS_DIR):
+        return names
+    for fn in sorted(os.listdir(SCENARIOS_DIR)):
+        if not fn.lower().endswith(".xml"):
+            continue
+        try:
+            text = open(os.path.join(SCENARIOS_DIR, fn), "rb").read().decode("utf-8")
+        except Exception:
+            continue
+        for m in re.finditer(r"<defName>\s*([^<\s]+)\s*</defName>", text):
+            names.add(m.group(1))
+    return names
 
-    rep = Report()
-    print("检查：%s" % args.path)
-    print()
-    d = load(args.path, rep)
+
+def iter_pack_dirs():
+    """按目录名排序地返回 Story/packs/ 下含 pack.json 的子目录。"""
+    if not os.path.isdir(PACKS_DIR):
+        return []
+    out = []
+    for name in os.listdir(PACKS_DIR):
+        d = os.path.join(PACKS_DIR, name)
+        if os.path.isdir(d) and os.path.isfile(os.path.join(d, "pack.json")):
+            out.append(d)
+    return sorted(out, key=os.path.basename)
+
+
+def check_pack_meta(pack_dir, scenario_names, rep):
+    """校验单个 pack.json 的元数据。返回 (story_path, pack_dict) 或 (None, None)。"""
+    pack_file = os.path.join(pack_dir, "pack.json")
+    pack = load(pack_file, rep)
+    if pack is None:
+        return None, None
+    if not isinstance(pack, dict):
+        rep.err("%s 根节点应该是对象 {…}。" % pack_file.replace(os.sep, "/"))
+        return None, None
+
+    pid = pack.get("id")
+    where = "pack %s" % (pid if isinstance(pid, str) else os.path.basename(pack_dir))
+    for k in PACK_REQUIRED_STR:
+        v = pack.get(k)
+        if not isinstance(v, str) or not v.strip():
+            rep.err("%s 缺少必填字段 %r（非空字符串）。" % (where, k))
+    for k in PACK_LIST_FIELDS:
+        if k in pack and not isinstance(pack[k], list):
+            rep.err("%s 的 %s 应该是数组。" % (where, k))
+
+    # story 文件必须存在，且相对本包目录
+    story_file = pack.get("story")
+    story_path = None
+    if isinstance(story_file, str) and story_file.strip():
+        story_path = os.path.join(pack_dir, story_file.strip().replace("/", os.sep))
+        if not os.path.isfile(story_path):
+            rep.err("%s 的 story 指向不存在的文件：%s"
+                    % (where, story_path.replace(os.sep, "/")))
+            story_path = None
+
+    # scenarioDefName 必须能对到某个 ScenarioDef，否则剧本列表里选不到它
+    sd = pack.get("scenarioDefName")
+    if isinstance(sd, str) and sd.strip():
+        if scenario_names and sd.strip() not in scenario_names:
+            rep.err("%s 的 scenarioDefName=%r 在 Defs/Scenarios/ 里找不到对应 "
+                    "<defName>，玩家在剧本列表里选不到这部剧本。" % (where, sd.strip()))
+    return story_path, pack
+
+
+def check_story_file(path, rep):
+    """对单个 story.json 跑全部内容检查。"""
+    d = load(path, rep)
     if d is None:
-        return rep.dump()
+        return
     if not isinstance(d, dict):
         rep.err("根节点应该是对象 {…}，现在顶层是 %s。" % type(d).__name__)
-        return rep.dump()
-
+        return
     check_top(d, rep)
     check_nodes(d, rep)
     check_milestones(d, d.get("nodes"), rep)
     check_reachability(d, rep)
     check_encoding(d, rep)
+
+
+def main():
+    ap = argparse.ArgumentParser(description="校验 RimWalkers 的剧情 JSON")
+    ap.add_argument("--path", default=None,
+                    help="只检查这一个 story.json（默认遍历 Story/packs/*/）")
+    ap.add_argument("--strict", action="store_true", help="把警告也当失败")
+    args = ap.parse_args()
+
+    rep = Report()
+
+    if args.path:
+        # 单文件模式：不查 pack 元数据，直接查正文
+        print("检查：%s" % args.path)
+        print()
+        check_story_file(args.path, rep)
+    else:
+        pack_dirs = iter_pack_dirs()
+        if not pack_dirs:
+            rep.err("Story/packs/ 下没有任何含 pack.json 的剧本包目录。")
+        else:
+            print("遍历剧本包 %d 个：" % len(pack_dirs))
+            scenario_names = _scenario_defnames()
+            seen_ids = {}
+            for pack_dir in pack_dirs:
+                print()
+                print("── %s" % os.path.relpath(pack_dir, MOD_ROOT).replace(os.sep, "/"))
+                story_path, pack = check_pack_meta(pack_dir, scenario_names, rep)
+                # id 全局唯一（和 StoryPackRegistry 一样，大小写不敏感）
+                if pack is not None:
+                    pid = pack.get("id")
+                    if isinstance(pid, str) and pid.strip():
+                        key = pid.strip().lower()
+                        if key in seen_ids:
+                            rep.err("pack id=%r 重复了（与 %s）。存档按 id 记录，"
+                                    "重复会导致剧本混淆。"
+                                    % (pid.strip(),
+                                       os.path.basename(seen_ids[key]).replace(os.sep, "/")))
+                        else:
+                            seen_ids[key] = pack_dir
+                if story_path:
+                    check_story_file(story_path, rep)
 
     code = rep.dump()
     if code == 0 and args.strict and rep.warnings:

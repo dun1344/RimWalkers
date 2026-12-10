@@ -137,7 +137,10 @@
             · Source/Story/CharacterSpawner.cs 的 fixedBiologicalAge / fixedChronologicalAge
           两处数字必须落在同一区间里，否则日志会报
           "Tried 300 times to generate age for 塞琳"（生成器凑不出合法年龄）。 -->
-  <PawnKindDef ParentName="Milira_PawnBase">
+  <PawnKindDef ParentName="Milira_PawnBase" MayRequire="Ancot.MiliraRace">
+    <!-- MayRequire：Milira Race 未安装时游戏会静默跳过这个 Def（不报红字）。
+         而剧本本身就需要 Milira（requireRace / hasMiliraPawn 门控），
+         所以只有装了 Milira 才会走到生成女主这一步，两者不会冲突。 -->
     <defName>TianJiang_Heroine</defName>
     <label>塞琳</label>
 
