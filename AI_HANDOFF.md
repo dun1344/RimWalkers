@@ -110,6 +110,9 @@ python tools/check_story.py --path Story/packs/tianjiang/story.json
 python tools/check_story.py --strict     # 警告也算失败
 ```
 
+> 本机可用的解释器在 `E:\pytools\Python312\python.exe`（**不在 PATH**）；
+> PATH 里的 `python.exe` 是微软商店假别名。当前校验：1 个剧本包，0 错误 / 20 警告（缺图 + 终点节点，均已知）。
+
 - 本机没有可用的 `dotnet build`：MSBuild 的 Csc 任务会被环境拦（`MSB3883 拒绝访问`），
   构建脚本直接调 SDK 自带的 `csc.exe`。**不要「帮它换回 dotnet build」**。
 - 改 C# → 必须重编译 + **重启整个游戏**；只改 XML/JSON → 不用编译，但也要重启（Defs/剧本只在启动时读一次）。
