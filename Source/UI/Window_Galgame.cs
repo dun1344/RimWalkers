@@ -981,30 +981,45 @@ namespace RimWalkers.UI
             Text.Anchor = TextAnchor.UpperLeft;
         }
 
-        /// <summary>立绘绘制：等比缩放，贴右侧，底部对齐</summary>
+        /// <summary>
+        /// 立绘绘制：等比缩放，水平居中，底部对齐对话框上沿。
+        ///
+        /// ★ 这里不假设图片是"竖屏半身"。美工给横构图（比如展翼半身）时，
+        ///   竖屏区放不下双翼，会被裁掉或缩成一丁点。所以统一按"图片真实宽高比"
+        ///   去贴合可用区域：能整张塞进去就整张塞，绝不裁切。
+        ///   - 可用高度 = 顶部到对话框上沿（立绘不许压到字）
+        ///   - 可用宽度 = 屏幕宽度的 92%（留一点边，免得顶到窗口边缘）
+        ///   - 先按高度撑满，超宽了再按宽度反算，最后居中 + 底部对齐
+        /// </summary>
         private void DrawPortrait(Rect inRect)
         {
-            float maxH = inRect.height * 0.78f;
             float aspect = (float)portraitTex.width / (float)portraitTex.height;
-            float h = maxH;
-            float w = h * aspect;
 
-            // 太宽的话按宽度反算
-            float maxW = inRect.width * 0.45f;
-            if (w > maxW)
+            // 可用区域：上沿留 2% 空隙防贴边，下沿到对话框上沿
+            float areaTop = inRect.y + inRect.height * 0.02f;
+            float areaBottom = inRect.yMax - DIALOG_BOTTOM_GAP - DIALOG_HEIGHT;
+            float availH = areaBottom - areaTop;
+            float availW = inRect.width * 0.92f;
+
+            if (availH <= 0f || availW <= 0f)
             {
-                w = maxW;
+                return;
+            }
+
+            // 等比贴合：先假定高度撑满，宽度不够再按宽度反算
+            float h = availH;
+            float w = h * aspect;
+            if (w > availW)
+            {
+                w = availW;
                 h = w / aspect;
             }
 
-            // 水平居中偏右，底部贴着对话框顶部
+            // 水平居中 + 底部对齐对话框上沿
             Rect portraitRect = new Rect(
-                inRect.center.x - w * 0.25f,
-                inRect.yMax - DIALOG_BOTTOM_GAP - DIALOG_HEIGHT * 0.72f - h + DIALOG_HEIGHT * 0.72f - 20f,
+                inRect.center.x - w * 0.5f,
+                areaBottom - h,
                 w, h);
-
-            // 上面的算式不好读，这里说明：让立绘底部落在对话框上沿附近
-            portraitRect.y = inRect.yMax - DIALOG_BOTTOM_GAP - DIALOG_HEIGHT - h + 60f;
 
             GUI.color = Color.white;
             GUI.DrawTexture(portraitRect, portraitTex, ScaleMode.ScaleToFit);

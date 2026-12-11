@@ -200,6 +200,23 @@ def _tex_exists(rel_path):
     return os.path.isfile(full)
 
 
+def _png_size(path):
+    """读 PNG 头拿宽高，不依赖 PIL。
+
+    PNG 布局：8 字节签名 + 4 字节长度 + "IHDR" + 4 字节宽 + 4 字节高 …
+    所以宽在 [16:20]、高在 [20:24]，大端序。
+    读不出来（不是 PNG / 文件坏了）返回 None，调用方按"没法判断"处理。
+    """
+    try:
+        with open(path, "rb") as f:
+            head = f.read(24)
+    except OSError:
+        return None
+    if len(head) < 24 or head[:8] != b"\x89PNG\r\n\x1a\n" or head[12:16] != b"IHDR":
+        return None
+    return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+
+
 def check_texture(rel_path, where, rep, seen):
     """background 指向 Textures/ 下的贴图。缺图不崩，但会黑屏。
 
@@ -266,6 +283,14 @@ def check_portrait(node, where, rep, seen):
                      % _tex_full(rel))
         return
 
+    # 底图分辨率别太小：1920×1080 的窗口里，立绘会被缩放到接近满屏高度，
+    # 短边不到 720 的图放上去就是一团糊。这只是提醒，不是错误。
+    base_size = _png_size(_tex_full(rel)) if base_exists else None
+    if base_size and min(base_size) < 720:
+        rep.warn("立绘底图分辨率偏低：%s 是 %d×%d。1920×1080 下会被放大到接近屏幕高，"
+                 "建议短边至少 720（横构图 1672×941 或竖构图 1080×1440 都可以）。"
+                 % (os.path.basename(_tex_full(rel)), base_size[0], base_size[1]))
+
     # 底图存在（或没法判断）→ 差分图单独判断
     #
     # normal 要单独放行：StoryPortrait.NormalizeExpression 会把 "normal"
@@ -282,6 +307,18 @@ def check_portrait(node, where, rep, seen):
     if _tex_exists(diff_rel) is False:
         rep.warn("表情差分不存在：%s —— 游戏里会回退用底图（表情暂时不变），不会崩。"
                  % _tex_full(diff_rel))
+        return
+
+    # 差分的画布尺寸必须和底图一模一样 —— 运行时是"同一个矩形里整张贴上去"，
+    # 宽高比一差，切表情时人物就会跳一下、或者整体变大变小。
+    # 这是唯一能提前抓到的美术事故，所以在这里比一次。
+    base_size = _png_size(_tex_full(rel))
+    diff_size = _png_size(_tex_full(diff_rel))
+    if base_size and diff_size and base_size != diff_size:
+        rep.warn("表情差分的尺寸和底图不一致：%s 是 %d×%d，底图 %s 是 %d×%d。"
+                 "切到这张表情时人物会跳一下。差分请和底图同尺寸同构图。"
+                 % (os.path.basename(_tex_full(diff_rel)), diff_size[0], diff_size[1],
+                    os.path.basename(_tex_full(rel)), base_size[0], base_size[1]))
 
 
 def check_nodes(d, rep):
