@@ -64,6 +64,15 @@ namespace RimWalkers.UI
         /// <summary>对话框距屏幕底部的距离</summary>
         private const float DIALOG_BOTTOM_GAP = 46f;
 
+        /// <summary>
+        /// 按住 Ctrl 快进时，两句之间的间隔（秒）。
+        /// 太小会看不清、太大快进就没有意义，0.05 秒约等于"刷屏"。
+        /// </summary>
+        private const float FAST_FORWARD_DELAY = 0.05f;
+
+        /// <summary>回顾列表最多保留多少条 —— 防止超长剧情把内存吃满</summary>
+        private const int MAX_HISTORY = 300;
+
         // ── 运行时状态（不进存档）──────────────────────────────────────
 
         /// <summary>从哪个节点开始演</summary>
@@ -124,6 +133,55 @@ namespace RimWalkers.UI
         /// <summary>回调是否已经触发过 —— 保证只触发一次</summary>
         private bool finishedFired;
 
+        // ── 对话回顾（2026-12-11 新增）──────────────────────────────────
+
+        /// <summary>回顾里的一条。说话人为空表示旁白/选项记录。</summary>
+        private class HistoryEntry
+        {
+            public string speaker;
+            public string text;
+            public bool isChoice;
+        }
+
+        /// <summary>本次窗口里播过的所有台词，最新的在最后。</summary>
+        private readonly List<HistoryEntry> history = new List<HistoryEntry>();
+
+        /// <summary>回顾面板是否打开（打开时暂停自动推进、拦住点击推进）</summary>
+        private bool historyOpen;
+
+        /// <summary>回顾面板的滚动位置</summary>
+        private Vector2 historyScroll;
+
+        /// <summary>回顾面板打开的第一帧需要把滚动条甩到底部</summary>
+        private bool historyScrollToBottom;
+
+        /// <summary>已经记进 history 的节点 id —— 防止来回跳节点时重复记录</summary>
+        private string lastHistoryNodeId;
+
+        /// <summary>
+        /// 跳过途中不记回顾（2026-12-11）。
+        /// 跳过会一次性走几十个节点，全记进去的话回顾面板会被塞满
+        /// 玩家根本没看的台词，反而找不到自己想回看的那一句。
+        /// </summary>
+        private bool suppressHistory;
+
+        // ── 跳过二次确认（2026-12-11 新增）──────────────────────────────
+
+        /// <summary>
+        /// 是否正在显示"确定要跳过吗"的确认面板。
+        ///
+        /// 【为什么自绘而不是用 Dialog_MessageBox】
+        ///   本窗口的 layer 是 WindowLayer.Super，比原版 Dialog 层高，
+        ///   原版弹窗会被压在这层下面 —— 玩家根本看不见。所以确认面板
+        ///   必须由本窗口自己画在最上面。
+        /// </summary>
+        private bool confirmSkipOpen;
+
+        // ── Ctrl 快进（2026-12-11 新增）──────────────────────────────────
+
+        /// <summary>快进时距离自动推进下一句还剩多少秒</summary>
+        private float autoAdvanceTimer;
+
         /// <summary>
         /// 是否为开发者只读预览（2026-11-11 用户批准的小补丁）。
         /// 为 true 时：不写 currentNode/visitedNodes、不结算好感、
@@ -168,6 +226,14 @@ namespace RimWalkers.UI
             // 预览模式允许 ESC 退出（方便测试快速关闭）；
             // 正式剧情保持 false —— 防止玩家按 ESC 误关跳过剧情。
             closeOnCancel = isPreview;
+
+            // ★★★ 必须显式关掉"回车 = 确认关闭"。
+            //   Verse.Window 的 closeOnAccept 默认是 true，窗口栈收到回车时会
+            //   调 OnAcceptKeyPressed() → Close()。表现出来就是玩家按一下回车，
+            //   整段剧情直接没（2026-12-11 用户报的 bug）。
+            //   我们要的回车语义是"推进一句台词"（见 HandleClickToAdvance），
+            //   不是"关窗"，所以这里必须置 false。
+            closeOnAccept = false;
 
             // 不允许拖动/缩放 —— 全屏窗口拖不动
             draggable = false;
@@ -233,7 +299,404 @@ namespace RimWalkers.UI
                 // 关了打字机的节点，直接全部显示
                 revealed = resolvedText != null ? resolvedText.Length : 0;
             }
+
+            // ── Ctrl 快进（2026-12-11 新增）──
+            // 【规则】按住 Ctrl + 文字已打完 + 当前节点没有选项 → 自动往下一句跳。
+            // 【为什么有选项时不快进】分歧点必须玩家自己选，快进冲过去就等于
+            //   替玩家做决定，读档回来还找不着自己为什么走了那条线。
+            UpdateFastForward(dt);
+
+            // ── Esc 跳过 / H 回顾（2026-12-11 新增）──
+            HandleHotkeys();
         }
+
+        /// <summary>
+        /// 按住 Ctrl 自动推进。每句之间隔 FAST_FORWARD_DELAY 秒，
+        /// 这样快进时玩家还能看清每句大致的形状，而不是一帧闪过去。
+        /// </summary>
+        private void UpdateFastForward(float dt)
+        {
+            // 回顾面板/确认面板打开时不快进 —— 玩家在看别的东西
+            if (historyOpen || confirmSkipOpen) return;
+
+            if (node == null) return;
+
+            // 有选项的节点不自动跳
+            bool hasChoices = node.choices != null && node.choices.Count > 0;
+            if (hasChoices)
+            {
+                autoAdvanceTimer = 0f;
+                return;
+            }
+
+            bool holding = Input.GetKey(KeyCode.LeftControl)
+                           || Input.GetKey(KeyCode.RightControl);
+
+            if (!holding)
+            {
+                autoAdvanceTimer = 0f;
+                return;
+            }
+
+            // 字还没打完 → 先把这一句全部显出来（快进也不该看半句）
+            string fullText = resolvedText ?? "";
+            if (revealed < fullText.Length)
+            {
+                revealed = fullText.Length;
+                autoAdvanceTimer = 0f;
+                return;
+            }
+
+            autoAdvanceTimer += dt;
+            if (autoAdvanceTimer < FAST_FORWARD_DELAY) return;
+
+            autoAdvanceTimer = 0f;
+            GoToNode(node.next);
+        }
+
+        // ── 对话回顾：记录 ─────────────────────────────────────────────
+
+        /// <summary>
+        /// 把当前这一句记进回顾列表。由 ResolveCurrentNode 调用（带节点 id 去重）。
+        /// </summary>
+        private void RecordHistory(StoryNode n)
+        {
+            if (n == null) return;
+
+            HistoryEntry entry = new HistoryEntry();
+            entry.speaker = string.IsNullOrEmpty(n.speaker) ? null : StoryVars.Resolve(n.speaker);
+            entry.text = resolvedText ?? "";
+            entry.isChoice = false;
+
+            if (string.IsNullOrEmpty(entry.text)) return;
+
+            history.Add(entry);
+            TrimHistory();
+            historyLayoutDirty = true;
+        }
+
+        /// <summary>把玩家选了哪个选项也记进回顾 —— 回头翻的时候才知道自己走了哪条线。</summary>
+        private void RecordChoice(StoryChoice choice)
+        {
+            if (choice == null) return;
+
+            string text = StoryVars.Resolve(choice.text);
+            if (string.IsNullOrEmpty(text)) return;
+
+            HistoryEntry entry = new HistoryEntry();
+            entry.speaker = null;
+            entry.text = "▶ " + text;
+            entry.isChoice = true;
+
+            history.Add(entry);
+            TrimHistory();
+            historyLayoutDirty = true;
+        }
+
+        /// <summary>超过上限时从最老的开始丢，防止超长剧情把内存吃满。</summary>
+        private void TrimHistory()
+        {
+            while (history.Count > MAX_HISTORY)
+            {
+                history.RemoveAt(0);
+            }
+        }
+
+        // ── 热键（Esc / H / 滚轮）──────────────────────────────────────
+
+        /// <summary>
+        /// 每帧读一次热键。放在 WindowUpdate 里而不是 OnCancelKeyPressed：
+        /// 正式剧情的 closeOnCancel 是 false，原版 WindowStack 根本不会把 ESC
+        /// 转给我们，只能自己读。
+        /// </summary>
+        private void HandleHotkeys()
+        {
+            // ① Esc：先关最上层的面板，再考虑跳过
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (confirmSkipOpen)
+                {
+                    confirmSkipOpen = false;
+                    return;
+                }
+                if (historyOpen)
+                {
+                    historyOpen = false;
+                    return;
+                }
+                if (isPreview)
+                {
+                    // 预览模式的 ESC 由原版 closeOnCancel 处理，这里让开
+                    return;
+                }
+                confirmSkipOpen = true;
+                return;
+            }
+
+            // ② H / Tab：开关回顾
+            if (Input.GetKeyDown(KeyCode.H) || Input.GetKeyDown(KeyCode.Tab))
+            {
+                if (confirmSkipOpen) return;
+                historyOpen = !historyOpen;
+                if (historyOpen)
+                {
+                    historyLayoutDirty = true;
+                    historyScrollToBottom = true; // 刚打开先看最新一句
+                }
+                return;
+            }
+
+            // ③ 滚轮往上：打开回顾（galgame 的通用习惯）
+            if (!historyOpen && !confirmSkipOpen && Input.mouseScrollDelta.y > 0.1f)
+            {
+                historyOpen = true;
+                historyLayoutDirty = true;
+                historyScrollToBottom = true;
+            }
+        }
+
+        // ── 跳过本段剧情（带二次确认）──────────────────────────────────
+
+        /// <summary>
+        /// 跳到本段剧情的结尾。
+        ///
+        /// 【为什么遇到选项就停】选项是玩家必须自己做的决定，
+        /// 替玩家跳过等于替他选了一条线 —— 那比不让他跳过更糟。
+        /// 所以只跳过"直线"部分，遇到分歧点就停在选项前面。
+        /// </summary>
+        private void SkipScene()
+        {
+            StoryData data = GetStory();
+            if (data == null || node == null)
+            {
+                Close();
+                return;
+            }
+
+            // 【为什么一格一格走，而不是直接算出终点再跳过去】
+            //   每个节点在 ResolveCurrentNode 里都带着"副作用"：写进度、记访问过、
+            //   结算好感、触发里程碑信件。直接跳终点会把这些全跳过，
+            //   之后靠"访问过某节点"才触发的事件就永远不会来了 —— 存档会变得自相矛盾。
+            //   一帧内连续走几十个节点，玩家感觉不到，但状态是一致的。
+            int guard = 0;
+            suppressHistory = true;
+            try
+            {
+                while (guard++ < 2000)
+                {
+                    // 当前就在分歧点 → 停，让玩家自己选
+                    if (node.choices != null && node.choices.Count > 0) return;
+
+                    // 本段结束 → 正常关窗（PostClose 会做收尾）
+                    if (string.IsNullOrEmpty(node.next))
+                    {
+                        Close();
+                        return;
+                    }
+
+                    StoryNode nextNode;
+                    if (!data.nodes.TryGetValue(node.next, out nextNode) || nextNode == null)
+                    {
+                        // 节点链断了 —— 停在这里，别让玩家卡死在黑屏
+                        Log.Warning("[RimWalkers] 跳过时节点链断开：" + node.id + " -> " + node.next);
+                        return;
+                    }
+
+                    GoToNode(node.next);
+
+                    // 走到的这个节点如果有选项，就是玩家该做决定的地方，停下
+                    if (node == null) return;
+                    if (node.choices != null && node.choices.Count > 0) return;
+                }
+            }
+            finally
+            {
+                // 无论从哪条路退出（含 Close / return / 异常）都要把开关拨回来，
+                // 否则这一段之后所有剧情都不会再进回顾。
+                suppressHistory = false;
+
+                // 落到哪一句，回顾里要有这一句 —— 否则玩家翻回顾会发现自己
+                // "凭空"出现在一个从没见过的节点上。
+                if (node != null && currentNodeId != lastHistoryNodeId)
+                {
+                    lastHistoryNodeId = currentNodeId;
+                    RecordHistory(node);
+                }
+            }
+        }
+
+        /// <summary>跳过确认面板 —— 自己画，因为原版 Dialog 层会被本窗口压住。</summary>
+        private void DrawConfirmSkip(Rect inRect)
+        {
+            // 半透明压暗整屏，让玩家注意力集中在确认框上
+            Widgets.DrawBoxSolid(inRect, new Color(0f, 0f, 0f, 0.55f));
+
+            Rect box = new Rect(
+                inRect.center.x - 300f,
+                inRect.center.y - 110f,
+                600f,
+                220f);
+
+            Widgets.DrawBoxSolid(box, new Color(0.08f, 0.09f, 0.12f, 0.98f));
+            Widgets.DrawBoxSolidWithOutline(
+                new Rect(box.x, box.y, box.width, 2f),
+                new Color(0.85f, 0.6f, 0.35f, 0.9f),
+                new Color(0f, 0f, 0f, 0f));
+
+            Text.Font = GameFont.Medium;
+            Text.Anchor = TextAnchor.UpperCenter;
+            Widgets.Label(new Rect(box.x + 20f, box.y + 26f, box.width - 40f, 34f),
+                "RimWalkers_SkipConfirmTitle".Translate());
+
+            Text.Font = GameFont.Small;
+            Text.Anchor = TextAnchor.UpperCenter;
+            Widgets.Label(new Rect(box.x + 40f, box.y + 70f, box.width - 80f, 60f),
+                "RimWalkers_SkipConfirmBody".Translate());
+
+            Text.Anchor = TextAnchor.UpperLeft;
+            Text.Font = GameFont.Small;
+
+            Rect yes = new Rect(box.center.x - 220f, box.yMax - 62f, 200f, 40f);
+            Rect no = new Rect(box.center.x + 20f, box.yMax - 62f, 200f, 40f);
+
+            if (Widgets.ButtonText(yes, "RimWalkers_SkipConfirmYes".Translate()))
+            {
+                confirmSkipOpen = false;
+                SkipScene();
+                return;
+            }
+
+            if (Widgets.ButtonText(no, "RimWalkers_SkipConfirmNo".Translate()))
+            {
+                confirmSkipOpen = false;
+            }
+        }
+
+        // ── 对话回顾面板 ───────────────────────────────────────────────
+
+        /// <summary>回顾面板的每行高度缓存（内容不变就不重算）</summary>
+        private readonly List<float> historyHeights = new List<float>();
+        private float historyContentHeight;
+        private bool historyLayoutDirty = true;
+
+        /// <summary>按当前面板宽度重新排一遍行高。文字宽度一变就必须重算，否则会错位。</summary>
+        private void RebuildHistoryLayout(float width)
+        {
+            historyHeights.Clear();
+            historyContentHeight = 0f;
+
+            Text.Font = GameFont.Small;
+
+            for (int i = 0; i < history.Count; i++)
+            {
+                HistoryEntry e = history[i];
+                float h = 0f;
+
+                if (!string.IsNullOrEmpty(e.speaker))
+                {
+                    h += 26f;
+                }
+
+                float textH = Text.CalcHeight(e.text ?? "", width - 16f);
+                h += Mathf.Max(textH, 24f) + 14f;
+
+                historyHeights.Add(h);
+                historyContentHeight += h;
+            }
+
+            historyContentHeight += 8f;
+            historyLayoutDirty = false;
+        }
+
+        private void DrawHistoryPanel(Rect inRect)
+        {
+            Widgets.DrawBoxSolid(inRect, new Color(0f, 0f, 0f, 0.72f));
+
+            Rect panel = new Rect(
+                inRect.x + 90f,
+                inRect.y + 50f,
+                inRect.width - 180f,
+                inRect.height - 100f);
+
+            Widgets.DrawBoxSolid(panel, new Color(0.05f, 0.06f, 0.08f, 0.97f));
+            Widgets.DrawBoxSolidWithOutline(
+                new Rect(panel.x, panel.y, panel.width, 2f),
+                new Color(0.45f, 0.62f, 0.85f, 0.9f),
+                new Color(0f, 0f, 0f, 0f));
+
+            // 标题
+            Text.Font = GameFont.Medium;
+            Text.Anchor = TextAnchor.MiddleLeft;
+            Widgets.Label(new Rect(panel.x + 24f, panel.y + 12f, 400f, 34f),
+                "RimWalkers_HistoryTitle".Translate());
+            Text.Anchor = TextAnchor.UpperLeft;
+
+            // 右上角关闭钮
+            if (Widgets.ButtonText(new Rect(panel.xMax - 130f, panel.y + 12f, 108f, 32f),
+                    "RimWalkers_Close".Translate()))
+            {
+                historyOpen = false;
+                return;
+            }
+
+            float listWidth = panel.width - 60f;
+
+            if (historyLayoutDirty)
+            {
+                RebuildHistoryLayout(listWidth);
+            }
+
+            Rect outRect = new Rect(panel.x + 24f, panel.y + 58f, listWidth, panel.height - 110f);
+
+            // 第一帧把滚动条甩到最底部（最新的一句）
+            if (historyScrollToBottom)
+            {
+                historyScroll.y = Mathf.Max(0f, historyContentHeight - outRect.height);
+                historyScrollToBottom = false;
+            }
+
+            Rect viewRect = new Rect(0f, 0f, listWidth - 20f, Mathf.Max(historyContentHeight, outRect.height));
+
+            // 本版本的 BeginScrollView 是 void，滚动位置通过 ref 就地更新。
+            Widgets.BeginScrollView(outRect, ref historyScroll, viewRect);
+
+            float y = 0f;
+            Text.Font = GameFont.Small;
+
+            for (int i = 0; i < history.Count; i++)
+            {
+                HistoryEntry e = history[i];
+                float lineH = historyHeights[i];
+
+                // 只有落在可视区里的行才画 —— 300 条全画一遍没必要
+                if (y + lineH >= historyScroll.y && y <= historyScroll.y + outRect.height)
+                {
+                    float cy = y;
+
+                    if (!string.IsNullOrEmpty(e.speaker))
+                    {
+                        Color old = GUI.color;
+                        GUI.color = new Color(0.78f, 0.87f, 1f);
+                        Widgets.Label(new Rect(0f, cy, viewRect.width, 24f), (string)e.speaker);
+                        GUI.color = old;
+                        cy += 26f;
+                    }
+
+                    Color oldText = GUI.color;
+                    if (e.isChoice)
+                    {
+                        GUI.color = new Color(0.95f, 0.85f, 0.55f);
+                    }
+                    Widgets.Label(new Rect(0f, cy, viewRect.width, lineH - 14f), (string)(e.text ?? ""));
+                    GUI.color = oldText;
+                }
+
+                y += lineH;
+            }
+
+            Widgets.EndScrollView();
+        }
+
 
         // ── 节点切换 ───────────────────────────────────────────────────
 
@@ -282,6 +745,21 @@ namespace RimWalkers.UI
             bgTex = null;
             portraitTex = null;
             LoadTextures();
+
+            // 快进计时归零：新的一句必须重新等满 FAST_FORWARD_DELAY 才自动跳下一句，
+            // 否则快进途中会"一帧跳十句"，玩家眼花也容易错过分支。
+            autoAdvanceTimer = 0f;
+
+            // ★ 对话回顾：把这一句记进本次窗口的历史。
+            //   【为什么去重】玩家可能在读档后回到同一节点，或者手动跳回上一句，
+            //   同一个节点 id 会再走一次 ResolveCurrentNode —— 不去重就会重复记。
+            //   【为什么有 suppressHistory】跳过剧情时一次会掠过几十个节点，
+            //   那些台词玩家根本没看见，记进回顾只会把面板塞满噪声。
+            if (node != null && !suppressHistory && currentNodeId != lastHistoryNodeId)
+            {
+                lastHistoryNodeId = currentNodeId;
+                RecordHistory(node);
+            }
 
             // 把这个节点写进存档进度（读档后还能接上）
             // ★ 预览模式跳过：不写 currentNode / visitedNodes，避免污染正式进度。
@@ -451,14 +929,20 @@ namespace RimWalkers.UI
             DrawDialogBox(dialogRect);
 
             // ⑤ 选项按钮（有选项时画在对话框上方）
-            if (node.choices != null && node.choices.Count > 0)
+            //   ★ 回顾面板打开时不再画选项、也不再接受点击推进（见 ⑥）
+            if (!historyOpen && !confirmSkipOpen && node.choices != null && node.choices.Count > 0)
             {
                 DrawChoices(dialogRect);
             }
-            else
+            else if (!historyOpen && !confirmSkipOpen)
             {
                 // 没有选项 → 点任意处继续
                 HandleClickToAdvance(inRect);
+            }
+
+            // 按键说明常驻右上角（有选项的时候也留着，不然玩家一到分歧点就忘了怎么回顾）
+            if (!historyOpen && !confirmSkipOpen)
+            {
                 DrawContinueHint(inRect);
             }
 
@@ -469,6 +953,18 @@ namespace RimWalkers.UI
             if (isPreview)
             {
                 DrawPreviewBadge(inRect);
+            }
+
+            // ⑧ 对话回顾面板（2026-12-11 新增）—— 盖在一切之上
+            if (historyOpen)
+            {
+                DrawHistoryPanel(inRect);
+            }
+
+            // ⑨ 跳过确认面板 —— 比回顾还高一层，永远最后画
+            if (confirmSkipOpen)
+            {
+                DrawConfirmSkip(inRect);
             }
         }
 
@@ -616,6 +1112,9 @@ namespace RimWalkers.UI
                 // ButtonText 返回 true 表示这一帧被点了
                 if (Widgets.ButtonText(btnRect, (string)choiceText))
                 {
+                    // ★ 先把选了什么记进回顾，再跳 —— 顺序反了会因为换节点
+                    //   重置 resolvedText 而记错内容。
+                    RecordChoice(choice);
                     GoToNode(choice.next);
                     return;
                 }
@@ -661,8 +1160,16 @@ namespace RimWalkers.UI
         /// </summary>
         private void DrawContinueHint(Rect inRect)
         {
-            // 目前故意留空 —— 提示文字已在对话框内绘制。
-            // 如果你想在屏幕右下角加别的东西（比如"F5 快存"），在这里画。
+            // 右上角常驻一行按键说明（2026-12-11 新增）。
+            // 玩家第一次进 galgame 不会知道有回顾和跳过，藏起来等于没做。
+            Text.Font = GameFont.Tiny;
+            Text.Anchor = TextAnchor.UpperRight;
+            Color old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, 0.5f);
+            string hint = "RimWalkers_HistoryHint".Translate();
+            Widgets.Label(new Rect(inRect.xMax - 420f, inRect.y + 12f, 400f, 22f), hint);
+            GUI.color = old;
+            Text.Anchor = TextAnchor.UpperLeft;
         }
 
         /// <summary>

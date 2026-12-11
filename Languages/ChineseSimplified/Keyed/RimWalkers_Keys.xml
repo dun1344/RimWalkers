@@ -33,4 +33,16 @@
   <!-- 折跃演出之前那个过渡弹窗上唯一的按钮文字 -->
   <RimWalkers_SetOff>出发</RimWalkers_SetOff>
 
+  <!-- ── 对话回顾（2026-12-11 新增）── -->
+  <RimWalkers_HistoryTitle>对话回顾</RimWalkers_HistoryTitle>
+
+  <!-- 对话框右下角那行小提示里，回顾的按键说明 -->
+  <RimWalkers_HistoryHint>H 回顾 · Ctrl 快进 · Esc 跳过</RimWalkers_HistoryHint>
+
+  <!-- ── Esc 跳过本段剧情（带二次确认）── -->
+  <RimWalkers_SkipConfirmTitle>跳过这段剧情？</RimWalkers_SkipConfirmTitle>
+  <RimWalkers_SkipConfirmBody>会一路跳到本段结束或下一个分歧点。剧情进度条会跟着走，但路上的台词不会停留在你眼前。</RimWalkers_SkipConfirmBody>
+  <RimWalkers_SkipConfirmYes>跳过</RimWalkers_SkipConfirmYes>
+  <RimWalkers_SkipConfirmNo>继续看</RimWalkers_SkipConfirmNo>
+
 </LanguageData>

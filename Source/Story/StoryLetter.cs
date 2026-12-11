@@ -146,6 +146,17 @@ namespace RimWalkers.Story
                 }
             }
 
+            // ★★★ 把信从右侧信栈里摘掉。
+            //   【为什么必须手动摘】DiaOption.resolveTree = true 只负责关掉"信件详情
+            //   对话框"，它**不会**替我们调用 LetterStack.RemoveLetter —— 原生那个
+            //   「关闭」按钮是自己显式 RemoveLetter 的。少了这一行，玩家点「继续」
+            //   进剧情、剧情演完回到游戏，右侧信封还亮在那儿，再点开又能重看一遍。
+            //   （2026-12-11 用户报的 bug："信封剧情结束后信封不会自动消失"）
+            if (Find.LetterStack != null)
+            {
+                Find.LetterStack.RemoveLetter(this);
+            }
+
             // ②③ 打开带黑屏渐变的 galgame 窗口。
             // 窗口内部自己管渐变：先渐黑（透出下面的游戏画面），
             // 全黑后绘制剧情内容，再渐亮显出 galgame 界面。

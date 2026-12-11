@@ -92,6 +92,21 @@ portrait +  expression "smile"             → Textures/Story/heroine_sailin_smi
 - 哪张图缺、缺几张，**别手数**：`python tools/art_checklist.py` 生成 `docs/美术需求清单.md`。
 - 尺寸：背景/CG 1920×1080；立绘与差分都是 1080×1440，**差分必须与底图同尺寸同构图**。
 
+### 播放器的操作层（2026-12-11 新增）
+
+`Source/UI/Window_Galgame.cs` 里除了"点击继续"，还挂着四个玩家向的功能，改这个文件时别把它们弄丢：
+
+| 功能 | 落点 | 要点 |
+|---|---|---|
+| **Ctrl 快进** | `UpdateFastForward(dt)`，由 `WindowUpdate` 每帧调 | 用 `Input.GetKey(LeftControl/RightControl)`；**有 options 的节点必须停**，不能替玩家做决定；两句间隔 `FAST_FORWARD_DELAY=0.05f` |
+| **Esc 跳过** | `HandleHotkeys()` → `confirmSkipOpen` → `SkipScene()` | 本窗口 `layer=WindowLayer.Super`，**原版 `Dialog_MessageBox` 会被压住看不见**，所以确认框必须自绘（`DrawConfirmSkip`）。跳过要逐节点 `GoToNode`，不能直接跳到终点——否则会漏掉 `SetNode`/`StoryOpinion`/里程碑副作用 |
+| **对话回顾** | `RecordHistory` / `RecordChoice` / `DrawHistoryPanel` | 记在内存（`List<HistoryEntry>`，上限 `MAX_HISTORY=300`），**不进存档**；`ResolveCurrentNode` 里用 `lastHistoryNodeId` 去重 |
+| **按键说明常驻** | `DrawContinueHint` → `RimWalkers_HistoryHint` | 右上角一行灰色小字，有选项时也显示 |
+
+- **热键不能用 `OnCancelKeyPressed`**：正式剧情 `closeOnCancel=false`，`WindowStack` 不会把 Esc 转进来，只能每帧自己读 `Input.GetKeyDown`。
+- **两个面板打开时必须掐掉别的输入**：`historyOpen` / `confirmSkipOpen` 期间不画选项、不接受点击推进、不快进。
+- `Widgets.BeginScrollView` 在本工程的引用里是 `void (Rect, ref Vector2, Rect)` —— **不要写 `historyScroll = Widgets.BeginScrollView(...)`**，会 CS0029。
+
 ---
 
 ## 3. 存档结构（v2）与迁移
