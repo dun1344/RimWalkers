@@ -267,7 +267,12 @@ def check_portrait(node, where, rep, seen):
         return
 
     # 底图存在（或没法判断）→ 差分图单独判断
-    if not expr:
+    #
+    # normal 要单独放行：StoryPortrait.NormalizeExpression 会把 "normal"
+    # 归一成空串，运行时直接读底图，根本不会去找 <底图>_normal.png。
+    # 早期这里没排掉 normal，导致每份剧本都凭空多一条"差分缺失"警告，
+    # 把真正要画的差分淹没在噪声里。
+    if not expr or expr == "normal":
         return
     diff_rel = rel + "_" + expr
     key = "diff:" + diff_rel
