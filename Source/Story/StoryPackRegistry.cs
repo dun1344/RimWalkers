@@ -38,6 +38,9 @@ namespace RimWalkers.Story
         /// <summary>是否已经扫过磁盘。避免每次访问都扫一遍</summary>
         private static bool scanned;
 
+        /// <summary>正在扫描中。用来挡住扫描期间的重入（否则会无限递归）</summary>
+        private static bool scanning;
+
         /// <summary>
         /// 全部剧本包。第一次访问时自动扫描。
         /// 返回的列表只读使用，不要就地修改。
@@ -101,19 +104,28 @@ namespace RimWalkers.Story
         /// <summary>
         /// 扫描入口：只有整轮扫描正常走完才标记「已扫描」。
         /// 中途抛异常时 scanned 保持 false，下次访问会重试，避免列表永久停在半截。
+        ///
+        /// ⚠️ 必须有 scanning 这个重入闸。扫描过程中如果调用了会走 All 的查找方法
+        /// （比如按 scenarioDefName 查冲突），scanned 还是 false，就会再次进入 Scan，
+        /// 无限递归 → 栈溢出 → 进程直接消失且日志一个字都不写。这是真机踩过的坑。
         /// </summary>
         private static void Scan()
         {
+            if (scanning) return;
+            scanning = true;
             try
             {
                 ScanCore();
+                scanned = true;
             }
             catch (System.Exception ex)
             {
                 Log.Error("[RimWalkers] 扫描剧本包时出错，本次结果不缓存：\n" + ex);
-                return;
             }
-            scanned = true;
+            finally
+            {
+                scanning = false;
+            }
         }
 
         /// <summary>真正的扫描逻辑</summary>
